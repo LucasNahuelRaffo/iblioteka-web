@@ -77,7 +77,7 @@ export default function Maderas() {
             <div className="mad__det">
               <div className="mad__arriba">
                 <p className="mad__etq">Madera {abierta + 1} de {MADERAS.length}</p>
-                <button type="button" className="mad__x" onClick={() => setAbierta(null)} aria-label="Cerrar">✕</button>
+                <button type="button" className="mad__x" onClick={() => setAbierta(null)} aria-label="Cerrar" autoFocus>✕</button>
               </div>
               <h3 id="mad-tit">{m.nombre}</h3>
               <p className="mad__nota">{info.nota}</p>

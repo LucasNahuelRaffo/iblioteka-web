@@ -468,13 +468,15 @@ html { scroll-padding-top: var(--alto-nav); }
 .mad__card:focus-visible { outline: 2px solid var(--rojo); outline-offset: 6px; border-radius: 14px; }
 
 html:has(.mad__dlg[open]) { overflow: hidden; }
-.mad__dlg { width: min(1180px, calc(100vw - 32px)); max-width: none; max-height: calc(100svh - 32px); padding: 0; border: 0; border-radius: 20px; background: var(--blanco); color: var(--negro); overflow: visible; overscroll-behavior: contain;
+.mad__dlg { width: min(1020px, calc(100vw - 64px)); max-width: none; max-height: calc(100svh - 64px); padding: 0; border: 0; border-radius: 20px; background: var(--blanco); color: var(--negro); overflow: visible; overscroll-behavior: contain;
   box-shadow: 0 30px 80px rgba(0, 0, 0, .35); }
 .mad__dlg[open] { animation: madEntra .55s var(--ease) both; }
 .mad__dlg::backdrop { background: rgba(14, 14, 14, .62); backdrop-filter: blur(4px); animation: madFondo .4s ease both; }
 @keyframes madEntra { from { opacity: 0; transform: translateY(24px) scale(.97); } to { opacity: 1; transform: none; } }
 @keyframes madFondo { from { opacity: 0; } to { opacity: 1; } }
-.mad__caja { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); max-height: calc(100svh - 32px); border-radius: inherit; overflow: hidden; }
+/* Alto fijo (no lo define la foto): la foto llena su columna y la ficha de la derecha scrollea si no entra */
+.mad__caja { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
+  height: min(640px, calc(100svh - 64px)); border-radius: inherit; overflow: hidden; }
 .mad__img { position: relative; min-height: 0; background: var(--gris-100); }
 .mad__img img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 8%; animation: madFoto .9s var(--ease) both; }
 @keyframes madFoto { from { opacity: 0; transform: scale(1.05); } to { opacity: 1; transform: none; } }
@@ -482,14 +484,18 @@ html:has(.mad__dlg[open]) { overflow: hidden; }
 .mad__muestra { position: absolute; z-index: 2; left: -26px; top: -26px; width: 64px; height: 64px; border-radius: 50%; border: 5px solid #fff;
   box-shadow: 0 10px 28px rgba(0,0,0,.35); animation: madMuestra .6s .2s var(--ease) both; }
 @keyframes madMuestra { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
-.mad__det { display: flex; flex-direction: column; gap: 18px; padding: clamp(24px, 3vw, 40px); overflow: auto; animation: fmtEntra .5s var(--ease) both; }
+.mad__det { display: flex; flex-direction: column; gap: 16px; min-height: 0; padding: clamp(22px, 2.6vw, 34px); overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: var(--gris-300) transparent; animation: fmtEntra .5s var(--ease) both; }
+.mad__det:focus { outline: none; }
+.mad__det::-webkit-scrollbar { width: 6px; }
+.mad__det::-webkit-scrollbar-thumb { background: var(--gris-300); border-radius: 6px; }
 .mad__arriba { display: flex; justify-content: space-between; align-items: center; }
 .mad__arriba .mad__etq { margin: 0; }
 .mad__x { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--gris-200); border-radius: 50%; background: #fff; font-size: 15px; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
 .mad__x:hover { background: var(--negro); border-color: var(--negro); color: #fff; }
-.mad__det h3 { margin: -6px 0 0; font-size: clamp(40px, 4.4vw, 64px); font-weight: 800; letter-spacing: -.05em; line-height: .95; }
+.mad__det h3 { margin: -6px 0 0; font-size: clamp(36px, 3.6vw, 52px); font-weight: 800; letter-spacing: -.05em; line-height: .95; }
 .mad__nota { margin: -10px 0 0; font-size: 15px; font-weight: 600; color: var(--gris-600); }
-.mad__texto { margin: 0; font-size: 16px; line-height: 1.6; color: #3a3a3a; }
+.mad__texto { margin: 0; font-size: 15px; line-height: 1.6; color: #3a3a3a; }
 .mad__datos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; margin: 0; padding: 18px 0; border-top: var(--linea); border-bottom: var(--linea); }
 .mad__datos dt { font-size: 10.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--gris-600); }
 .mad__datos dd { margin: 4px 0 0; font-size: 15px; font-weight: 600; }
@@ -500,6 +506,7 @@ html:has(.mad__dlg[open]) { overflow: hidden; }
 .mad__precios li b { margin-left: auto; font-variant-numeric: tabular-nums; }
 .mad__precios li em { font-style: normal; font-size: 11px; font-weight: 600; color: var(--rojo); }
 .mad__acciones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.mad__acciones .boton { min-height: 48px; padding: 10px 22px; font-size: 14px; gap: 10px; }
 .mad__nav { display: flex; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 14px; border-top: var(--linea); }
 .mad__nav button { border: 0; background: none; padding: 4px 0; font: inherit; font-size: 14px; font-weight: 700; color: var(--gris-600); cursor: pointer; transition: color .2s; }
 .mad__nav button:hover { color: var(--negro); }
