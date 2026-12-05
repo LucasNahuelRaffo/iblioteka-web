@@ -81,7 +81,7 @@ html { scroll-padding-top: var(--alto-nav); }
   background: linear-gradient(90deg, rgba(245,245,245,.9) 0%, rgba(245,245,245,.7) 30%, rgba(245,245,245,.2) 44%, rgba(245,245,245,0) 50%); }
 /* Fundido cruzado: la nueva entra encima (z 2) con curva suave; la saliente queda opaca debajo (z 1) y sigue con su zoom,
    así nunca se ve un salto. El zoom es una animación continua (no una transición), y no se reinicia al pasar de activa a saliente. */
-.portada__foto { position: absolute; inset: 0; margin: 0; opacity: 0; z-index: 0; transition: opacity 1.8s cubic-bezier(.45,0,.55,1); will-change: opacity; }
+.portada__foto { position: absolute; inset: 0; margin: 0; opacity: 0; z-index: 0; transition: opacity 1.4s cubic-bezier(.45,0,.55,1); will-change: opacity; }
 .portada__foto.activa { opacity: 1; z-index: 2; }
 .portada__foto.saliente { opacity: 1; z-index: 1; }
 /* difuso: la misma foto, desenfocada, llena todo el fondo; nítida: la foto entera a la derecha, fundida hacia el texto */
@@ -92,7 +92,7 @@ html { scroll-padding-top: var(--alto-nav); }
 /* G1-living: sus jarrones y libros desenfocados dejaban manchas oscuras detrás del título → más blur y más luz,
    el fondo queda como un degradé parejo (el borde se agranda para que el blur no muestre los bordes de la imagen) */
 .portada__foto--limpia .difuso { inset: -160px; width: calc(100% + 320px); height: calc(100% + 320px); filter: blur(64px) saturate(.75) brightness(1.1); }
-.portada__foto.activa .nitida, .portada__foto.saliente .nitida { animation: portadaZoom 9s linear both; }
+.portada__foto.activa .nitida, .portada__foto.saliente .nitida { animation: portadaZoom 6.5s linear both; }
 @keyframes portadaZoom { from { transform: scale(1.0); } to { transform: scale(1.07); } }
 .portada__texto { height: 100%; width: min(46%, 760px); margin-left: var(--margen); display: flex; flex-direction: column; justify-content: center; gap: var(--e4); }
 .portada__texto .nombre-caja { container-type: inline-size; }

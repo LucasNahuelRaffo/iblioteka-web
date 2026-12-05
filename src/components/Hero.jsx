@@ -12,7 +12,7 @@ const FOTOS = [
   { src: 'assets/G5-comedor.jpg', pos: '50% 45%', alt: 'iblioteka cuádruple en un comedor con mesa redonda de madera y vajilla de cerámica' },
   { src: 'assets/ambiente-carmela.jpg', pos: '55% 40%', alt: 'iblioteka cuádruple con libros de colores, delante de un sillón negro con base amarilla' },
 ];
-const INTERVALO = 6000; // ms por foto
+const INTERVALO = 4000; // ms por foto
 
 export default function Hero() {
   /* prev = la foto que sale: sigue visible (debajo) y con su zoom mientras la nueva aparece encima */
