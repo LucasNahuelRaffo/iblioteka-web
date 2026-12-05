@@ -1,10 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FORMATOS, TAPAS, medidas, moneda, num } from '../data/catalogo.js';
 import { prefersReducedMotion } from '../hooks/motion.js';
-
-gsap.registerPlugin(ScrollTrigger);
 
 /* 01 / Los formatos: la segunda sección de la página. Un ambiente 3D (three.js, src/lib/escena3d.js) con los
    cuatro muebles. Con GSAP ScrollTrigger la sección se fija y el scroll cuenta la historia: la cámara entra al
@@ -16,6 +12,11 @@ const INTRO = 0.16;                  // tramo del scroll para la entrada
 const TRAMO = 0.19;                  // tramo por formato
 const FINAL = INTRO + TRAMO * 4;     // después: vista general
 const PARADAS = [0, ...FORMATOS.map((_, i) => INTRO + TRAMO * (i + 0.5)), 1];
+
+/* El 3D y el recorrido fijado son solo para compu (pantalla ancha + mouse): en celulares y tablets
+   no se descarga three.js ni se fija la sección; queda la imagen del ambiente con la lista y la ficha. */
+const COMPU = '(min-width: 901px) and (hover: hover) and (pointer: fine)';
+const esCompu = () => typeof window !== 'undefined' && window.matchMedia(COMPU).matches;
 
 function hayWebGL() {
   try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; }
@@ -45,7 +46,7 @@ export default function Formatos() {
   /* Carga diferida del 3D (three.js va en su propio archivo): import() cuando la sección se acerca. */
   useEffect(() => {
     const el = caja.current;
-    if (!el || !hayWebGL()) return;
+    if (!el || !esCompu() || !hayWebGL()) return;
     let vivo = true, io;
     const cargar = () => {
       io && io.disconnect();
@@ -79,9 +80,13 @@ export default function Formatos() {
       const n = p < INTRO ? -1 : p >= FINAL ? FORMATOS.length : Math.floor((p - INTRO) / TRAMO);
       setPaso((prev) => (prev === n ? prev : n));
     };
-    const ctx = gsap.context(() => {
-      const mm = gsap.matchMedia();
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
+    /* Sin recorrido (celular, tablet o "reducir movimiento"): todo a la vista, se elige tocando, y GSAP ni se descarga. */
+    if (!esCompu() || prefersReducedMotion()) { avanzar(1); return; }
+    let vivo = true, ctx, refrescar;
+    Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(([{ default: gsap }, { ScrollTrigger }]) => {
+      if (!vivo) return;
+      gsap.registerPlugin(ScrollTrigger);
+      ctx = gsap.context(() => {
         const nav = () => document.querySelector('.nav')?.offsetHeight || 64;
         gsap.from('.f3__cab > *', { y: 34, opacity: 0, duration: 1, ease: 'power3.out', stagger: 0.08, scrollTrigger: { trigger: sec, start: 'top 80%' } });
         gsap.fromTo(caja.current, { clipPath: 'inset(7% 5% 7% 5% round 22px)' }, {
@@ -94,12 +99,11 @@ export default function Formatos() {
           onUpdate: (s) => avanzar(s.progress),
           onRefresh: (s) => avanzar(s.progress),
         });
-      });
-      mm.add('(prefers-reduced-motion: reduce)', () => { avanzar(1); });
-    }, sec);
-    const refrescar = () => ScrollTrigger.refresh();
-    window.addEventListener('load', refrescar);
-    return () => { window.removeEventListener('load', refrescar); ctx.revert(); };
+      }, sec);
+      refrescar = () => ScrollTrigger.refresh();
+      if (document.readyState === 'complete') refrescar(); else window.addEventListener('load', refrescar);
+    }).catch(() => avanzar(1));
+    return () => { vivo = false; refrescar && window.removeEventListener('load', refrescar); ctx && ctx.revert(); };
   }, []);
 
   /* Al pasar a otra parada del recorrido se olvida la elección manual. */
@@ -115,7 +119,9 @@ export default function Formatos() {
   }, [activo]);
 
   const m = f && medidas(f);
-  const bajada = paso < 0 ? 'Bajá para entrar al ambiente.' : paso >= FORMATOS.length ? 'Tocá cualquiera para volver a verlo.' : 'Seguí bajando para recorrerlos, o tocá el que quieras.';
+  const sin3D = !esCompu();   // celular / tablet: imagen fija, se elige desde la lista
+  const bajada = sin3D ? 'Tocá un formato para ver sus medidas y precio.'
+    : paso < 0 ? 'Bajá para entrar al ambiente.' : paso >= FORMATOS.length ? 'Tocá cualquiera para volver a verlo.' : 'Seguí bajando para recorrerlos, o tocá el que quieras.';
 
   return (
     <section id="formatos" className="f3" ref={seccion} aria-labelledby="h-formatos" onKeyDown={(e) => { if (e.key === 'Escape') setElegido(null); }}>
@@ -155,7 +161,7 @@ export default function Formatos() {
               <a className="fmt__ir" href={'#configurador/f=' + f.id}>Configurar este formato <span aria-hidden="true">→</span></a>
             </div>
           ) : (
-            <p className="fmt__ayuda">Dos módulos de 90 × 90 cm, A y B, que se combinan en cuatro formatos. Tocá un mueble para ver sus medidas y precio.</p>
+            <p className="fmt__ayuda">Dos módulos de 90 × 90 cm, A y B, que se combinan en cuatro formatos. {sin3D ? 'Elegí uno de la lista' : 'Tocá un mueble'} para ver sus medidas y precio.</p>
           )}
         </div>
       </div>

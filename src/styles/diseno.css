@@ -117,6 +117,10 @@ html { scroll-padding-top: var(--alto-nav); }
   .firma-hero { font-size: clamp(14px, 3.4vw, 22px); }
   .portada__foto .nitida { top: auto; bottom: 0; width: 100%; max-width: none; height: 56%; object-position: 50% 40% !important;
     -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 24%); mask-image: linear-gradient(180deg, transparent 0, #000 24%); }
+  /* Rendimiento en celular: sin la capa desenfocada (blur grande = mucha GPU; acá queda tapada por el velo) y sin zoom continuo */
+  .portada__foto .difuso { display: none; }
+  .portada__foto.activa .nitida, .portada__foto.saliente .nitida { animation: none; }
+  .portada__foto, .portada__foto .nitida { will-change: auto; }
 }
 @media (max-width: 480px) {
   .portada__acciones { flex-direction: column; }
@@ -241,7 +245,9 @@ html { scroll-padding-top: var(--alto-nav); }
   .f3__etq { margin-bottom: 6px; font-size: 11px; }
   .f3__cab h2 { font-size: 26px; }
   .f3__bajada { margin-top: 4px; font-size: 13px; }
-  .f3__escena { order: 1; flex: 1; }
+  /* Sin 3D ni fijado en celular: la sección toma su alto natural y la imagen del ambiente se ve entera */
+  .f3 { height: auto; min-height: 0; }
+  .f3__escena { order: 1; flex: none; aspect-ratio: 16 / 9; will-change: auto; }
   .f3__lista { order: 2; flex-direction: row; gap: 20px; overflow-x: auto; padding: 0 var(--margen); background: var(--blanco); border-top: var(--linea); border-bottom: var(--linea); scrollbar-width: none; }
   .f3__lista li { flex: none; }
   .f3__lista button { grid-template-columns: auto auto; gap: 6px; padding: 12px 0 10px; border-bottom: 2px solid transparent; }
@@ -520,4 +526,35 @@ html:has(.mad__dlg[open]) { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mad__dlg[open], .mad__dlg::backdrop, .mad__img img, .mad__det, .mad__muestra { animation: none; }
+}
+
+/* ---------- Footer (.ft) ----------
+   Escritorio: nav a la izquierda, contacto a la derecha, wordmark grande desenfocado y botones centrados.
+   Celular: todo alineado a la izquierda, wordmark nítido que entra justo en el ancho, botones en grilla 2 × 2
+   y aire abajo para que el botón flotante de WhatsApp no tape los créditos. */
+.ft__in { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 8px; width: 100%; border-radius: 36px 36px 0 0; background: #111; color: #f5f5f5;
+  padding: clamp(36px, 5vw, 64px) clamp(24px, 5vw, 64px) 32px; }
+.ft__top { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 40px; }
+.ft__nav { display: flex; flex-direction: column; gap: 6px; }
+.ft__nav a { font-size: 22px; font-weight: 600; letter-spacing: -.02em; padding: 6px 0; }
+.ft__contacto { display: flex; flex-direction: column; gap: 10px; align-items: flex-end; text-align: right; }
+.ft__contacto a, .ft__contacto span { font-size: 16px; font-weight: 500; padding: 4px 0; color: #e4e4e4; }
+.ft__contacto span { color: #b5b5b5; }
+.ft .fwm { margin: clamp(24px, 4vw, 56px) 0 0; font-size: clamp(64px, 15.2vw, 232px); font-weight: 800; letter-spacing: -.065em; line-height: .85; text-align: center; white-space: nowrap; color: #e4e4e4; }
+.ft__botones { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: -8px; }
+.ft__botones .fb { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 12px 22px; border-radius: 999px;
+  background: rgba(245,245,245,.06); border: 1px solid rgba(228,228,228,.55); color: #f5f5f5; text-decoration: none; font-size: 15px; font-weight: 600; }
+.ft__pie { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 28px; padding-top: 20px; border-top: 1px solid rgba(228,228,228,.35); }
+.ft__pie span { font-size: 13px; color: #b5b5b5; }
+@media (max-width: 640px) {
+  .ft__in { border-radius: 24px 24px 0 0; padding: 40px var(--margen) 104px; gap: 4px; }
+  .ft__top { flex-direction: column; gap: 28px; }
+  .ft__nav { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; }
+  .ft__nav a { font-size: 20px; }
+  .ft__contacto { align-items: flex-start; text-align: left; gap: 6px; padding-top: 22px; border-top: 1px solid rgba(228,228,228,.2); }
+  .ft__contacto a, .ft__contacto span { font-size: 15px; }
+  .ft .fwm { margin-top: 28px; font-size: 18vw; letter-spacing: -.06em; filter: none; text-align: left; }
+  .ft__botones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+  .ft__botones .fb { padding: 12px 10px; font-size: 14px; }
+  .ft__pie { flex-direction: column; gap: 4px; margin-top: 24px; }
 }
