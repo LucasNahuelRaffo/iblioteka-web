@@ -1,0 +1,141 @@
+/* Estilos globales. Paleta: blanco/grises + rojo solo en acciones y detalles mínimos (ver :root). */
+:root{--rojo:#c8281e;--negro:#111111;--gris-100:#f5f5f5;--gris-200:#e4e4e4;--gris-300:#cdcdcd;--gris-500:#8c8c8c;--gris-600:#6a6a6a;--fuente:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+body{margin:0;background:#FFFFFF;-webkit-font-smoothing:antialiased}
+a{color:#111111}a:hover{color:var(--rojo)}
+*{box-sizing:border-box}
+.nl{text-decoration:none;font-size:14px;font-weight:500;color:var(--gris-600);padding:12px 4px}
+.nl:hover{color:var(--negro)}
+.btn{transition:transform .25s ease, background-color .25s ease}
+.btn:hover{transform:translateY(-2px)}
+.card-img{transition:transform .6s ease}
+.card:hover .card-img{transform:scale(1.05)}
+summary{list-style:none;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+details[open] .pl{transform:rotate(45deg)}
+.pl{transition:transform .3s ease}
+.fwm{filter:blur(5px);-webkit-mask-image:linear-gradient(to bottom,#000 10%,rgba(0,0,0,.35) 75%,transparent 100%);mask-image:linear-gradient(to bottom,#000 10%,rgba(0,0,0,.35) 75%,transparent 100%)}
+.fl{color:#F5F5F5;text-decoration:none}
+.fl:hover{color:#FFFFFF}
+.fb{transition:background-color .25s ease,transform .25s ease}
+.fb:hover{background-color:#111111;transform:translateY(-2px)}
+:root{--ease:cubic-bezier(.16,1,.3,1)}
+html{scroll-behavior:smooth}
+@keyframes hw{to{transform:translateY(-70px)}}
+@keyframes up{from{opacity:0;transform:translate3d(0,32px,0)}to{opacity:1;transform:none}}
+@keyframes chUp{from{opacity:0;transform:translate3d(0,55%,0) rotate(5deg)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.84) rotate(-8deg)}to{opacity:1;transform:none}}
+@keyframes down{from{opacity:0;transform:translate3d(0,-100%,0)}to{opacity:1;transform:none}}
+
+@keyframes float{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-12px,0)}}
+@keyframes breathe{from{transform:scale(1)}to{transform:scale(1.07)}}
+@keyframes ring{0%{transform:scale(1);opacity:.5}100%{transform:scale(1.75);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeUp{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:none}}
+.btn{position:relative;isolation:isolate;transition:transform .5s var(--ease),box-shadow .5s var(--ease),background-color .3s ease,color .3s ease}
+.btn:hover{transform:translate3d(0,-3px,0);box-shadow:0 16px 32px -14px rgba(17,17,17,.5)}
+.btn:active{transform:scale(.96);transition-duration:.12s}
+.btn:not([aria-label="Escribir por WhatsApp"]){overflow:hidden}
+.btn:not([aria-label="Escribir por WhatsApp"])::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.32) 50%,transparent 70%);transform:translate3d(-120%,0,0);transition:transform .9s var(--ease);pointer-events:none}
+.btn:hover::after{transform:translate3d(120%,0,0)}
+.nl{position:relative;transition:color .3s ease}
+.nl::after{content:"";position:absolute;left:4px;right:4px;bottom:7px;height:1.5px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .55s var(--ease)}
+.nl:hover::after{transform:scaleX(1);transform-origin:left}
+.fl{position:relative;transition:color .3s ease}
+.fl:hover{transform:translate3d(6px,0,0)}
+.fl{display:inline-block;transition:color .3s ease,transform .45s var(--ease)}
+.fb{transition:background-color .3s ease,transform .45s var(--ease),border-color .3s ease}
+.fb:hover{transform:translate3d(0,-3px,0);border-color:var(--rojo);background-color:var(--rojo)}
+.card{transition:transform .6s var(--ease),box-shadow .6s var(--ease)}
+.card:hover{transform:translate3d(0,-6px,0) rotate(-1deg)}
+.card-img{transition:transform 1.2s var(--ease)}
+.card:hover .card-img{transform:scale(1.08)}
+summary{transition:color .3s ease}
+summary:hover{color:var(--rojo)}
+.pl{transition:transform .55s var(--ease)}
+:root{interpolate-size:allow-keywords}
+details::details-content{block-size:0;overflow:hidden;transition:block-size .6s var(--ease),content-visibility .6s allow-discrete}
+details[open]::details-content{block-size:auto}
+details p{transition:opacity .45s ease .08s,transform .6s var(--ease) .04s}
+details:not([open]) p{opacity:0;transform:translate3d(0,-8px,0)}
+summary{transition:color .3s ease,transform .5s var(--ease)}
+summary:hover{transform:translate3d(6px,0,0)}
+.cnt{font-variant-numeric:tabular-nums}
+.ig{width:100%;height:84px;display:block;overflow:visible}
+.ig *{transform-box:fill-box;transform-origin:center}
+.bar{transform-origin:50% 100%}
+.grow{transform-origin:0 50%}
+@media (prefers-reduced-motion: no-preference){
+.mA{animation:mA 6s var(--ease) infinite}.mB{animation:mB 6s var(--ease) infinite}
+@keyframes mA{0%,12%{transform:translate3d(-14px,0,0)}40%,78%{transform:none}100%{transform:translate3d(-14px,0,0)}}
+@keyframes mB{0%,12%{transform:translate3d(14px,0,0)}40%,78%{transform:none}100%{transform:translate3d(14px,0,0)}}
+.dr{stroke-dasharray:1;animation:dr 6s var(--ease) infinite}
+@keyframes dr{0%,15%{stroke-dashoffset:1}45%,80%{stroke-dashoffset:0}100%{stroke-dashoffset:1}}
+.q{animation-duration:7s;animation-timing-function:var(--ease);animation-iteration-count:infinite}
+.q1{animation-name:q1}.q2{animation-name:q2;animation-delay:.1s}.q3{animation-name:q3;animation-delay:.2s}.q4{animation-name:q4;animation-delay:.3s}
+@keyframes q1{0%,10%{transform:translate3d(-30px,-8px,0) rotate(-12deg);opacity:.3}42%,80%{transform:none;opacity:1}100%{transform:translate3d(-30px,-8px,0) rotate(-12deg);opacity:.3}}
+@keyframes q2{0%,10%{transform:translate3d(30px,-8px,0) rotate(12deg);opacity:.3}42%,80%{transform:none;opacity:1}100%{transform:translate3d(30px,-8px,0) rotate(12deg);opacity:.3}}
+@keyframes q3{0%,10%{transform:translate3d(-30px,8px,0) rotate(12deg);opacity:.3}42%,80%{transform:none;opacity:1}100%{transform:translate3d(-30px,8px,0) rotate(12deg);opacity:.3}}
+@keyframes q4{0%,10%{transform:translate3d(30px,8px,0) rotate(-12deg);opacity:.3}42%,80%{transform:none;opacity:1}100%{transform:translate3d(30px,8px,0) rotate(-12deg);opacity:.3}}
+.lift{animation:lift 6s var(--ease) infinite}
+@keyframes lift{0%,12%{transform:translate3d(0,28px,0)}45%,80%{transform:none}100%{transform:translate3d(0,28px,0)}}
+.bar{animation:bar 6s var(--ease) infinite}
+@keyframes bar{0%,12%{transform:scaleY(0)}45%,80%{transform:none}100%{transform:scaleY(0)}}
+.fadeT{animation:fadeT 6s ease infinite}
+@keyframes fadeT{0%,38%{opacity:0}52%,80%{opacity:1}94%,100%{opacity:0}}
+.lyT{animation:lyT 5s var(--ease) infinite}.lyB{animation:lyB 5s var(--ease) infinite}
+@keyframes lyT{0%,15%,85%,100%{transform:none}40%,65%{transform:translate3d(0,-12px,0)}}
+@keyframes lyB{0%,15%,85%,100%{transform:none}40%,65%{transform:translate3d(0,12px,0)}}
+.slab{animation:woods 9s ease-in-out infinite,bob 3s ease-in-out infinite}
+@keyframes woods{0%,28%{fill:#D8BC92}33%,61%{fill:#8A5A35}66%,94%{fill:#C29A62}100%{fill:#D8BC92}}
+@keyframes bob{0%,100%{transform:translate3d(0,-4px,0)}50%{transform:none}}
+.dot{animation:dot 9s var(--ease) infinite}.dot2{animation-delay:-6s}.dot3{animation-delay:-3s}
+@keyframes dot{0%,28%{transform:scale(1.5)}33%,100%{transform:none}}
+.grow{animation:grow 6s var(--ease) infinite}
+@keyframes grow{0%,15%{transform:scaleX(.33)}45%,80%{transform:none}100%{transform:scaleX(.33)}}
+}
+#configurador button{transition:transform .4s var(--ease),background-color .3s ease,border-color .3s ease,box-shadow .4s var(--ease),color .3s ease}
+#configurador button:hover:not(:disabled){transform:translate3d(0,-2px,0)}
+#configurador button:active:not(:disabled){transform:scale(.95);transition-duration:.1s}
+#configurador div:has(svg){transition:background-color .6s var(--ease)}
+#configurador svg rect{transition:fill .6s var(--ease),opacity .6s var(--ease),x .7s var(--ease),y .7s var(--ease),width .7s var(--ease)}
+.orb{position:relative}
+.orb::after{content:"";position:absolute;inset:-18px;border-radius:50%;border:1.5px dashed #CDCDCD;pointer-events:none}
+[aria-label="Escribir por WhatsApp"]::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--rojo);z-index:-1;pointer-events:none}
+@media (prefers-reduced-motion: no-preference){
+.bnd{animation:breathe 14s ease-in-out infinite alternate;transform-origin:center}
+.orb{animation:float 6s ease-in-out infinite}
+.orb::after{animation:spin 40s linear infinite}
+[aria-label="Escribir por WhatsApp"]{animation:pop .9s var(--ease) 1.2s both}
+[aria-label="Escribir por WhatsApp"]::before{animation:ring 2.6s var(--ease) 2s infinite}
+.rv-ready .rv{opacity:0;transform:translate3d(0,44px,0);transition:opacity 1s var(--ease),transform 1.15s var(--ease)}
+.rv-ready .rv.in{opacity:1;transform:none}
+.rv-ready .rv:nth-child(2){transition-delay:.08s}.rv-ready .rv:nth-child(3){transition-delay:.16s}.rv-ready .rv:nth-child(4){transition-delay:.24s}.rv-ready .rv:nth-child(5){transition-delay:.32s}.rv-ready .rv:nth-child(6){transition-delay:.4s}
+.rv-ready .rv h2,.rv-ready .rv h3{transform:translate3d(0,26px,0);transition:transform 1.2s var(--ease) .12s}
+.rv-ready .rv.in h2,.rv-ready .rv.in h3{transform:none}
+.rv-ready .rv img{transform:scale(1.08);transition:transform 1.8s var(--ease)}
+.rv-ready .rv.in img{transform:none}
+.rv.in img:hover{transform:scale(1.035);transition-duration:.9s}
+}
+
+/* Antes vivían dentro de las secciones Detalles y La caja */
+#k503 .wd{position:relative}#k503 .wd::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);transform:skewX(-20deg);pointer-events:none}
+#k503 figure:hover .wd::after{left:140%;transition:left 1s cubic-bezier(.2,.7,.2,1)}#k503 figure:hover figcaption>span:first-child{animation:wdglow 1.2s ease-out}@keyframes wdglow{0%{box-shadow:0 0 0 0 rgba(228,228,228,.8)}100%{box-shadow:0 0 0 14px rgba(228,228,228,0)}}
+@keyframes pillIn { 0% { opacity: 0; transform: translateY(14px) scale(0.85); } 60% { opacity: 1; transform: translateY(-3px) scale(1.04); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+
+/* ---- Botón principal rojo (acciones). Hover a negro, como en el diseño nuevo ---- */
+.cta{background:var(--rojo);color:#fff;border:2px solid var(--rojo)}
+.cta:hover{background:var(--negro);border-color:var(--negro);color:#fff}
+.cta-line{background:transparent;color:var(--negro);border:2px solid var(--negro)}
+.cta-line:hover{background:var(--negro);color:#fff}
+/* ---- Etiqueta de sección: marcador rojo cuadrado ---- */
+.lbl{display:inline-flex;align-items:center;gap:10px}
+.lbl::before{content:"";width:8px;height:8px;background:var(--rojo);flex:none}
+
+/* ---- Imágenes: aparecen con fundido al terminar de cargar (sin "saltos") ---- */
+img[loading="lazy"]{transition:opacity .7s ease,transform 1.8s var(--ease)}
+img[loading="lazy"]:not([data-ok]){opacity:0}
+/* ---- Ambientes: cambio de foto con fundido + leve zoom ---- */
+.amb-espera{opacity:0}
+.amb-entra{animation:ambEntra 1s cubic-bezier(.45,0,.55,1) both}
+@keyframes ambEntra{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){img[loading="lazy"]{transition:none}.amb-entra{animation-duration:.01s}}

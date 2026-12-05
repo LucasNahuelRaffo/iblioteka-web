@@ -1,0 +1,175 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { FORMATOS, TAPAS, medidas, moneda, num } from '../data/catalogo.js';
+import { prefersReducedMotion } from '../hooks/motion.js';
+
+gsap.registerPlugin(ScrollTrigger);
+
+/* 01 / Los formatos: la segunda sección de la página. Un ambiente 3D (three.js, src/lib/escena3d.js) con los
+   cuatro muebles. Con GSAP ScrollTrigger la sección se fija y el scroll cuenta la historia: la cámara entra al
+   ambiente, los muebles aparecen uno a uno y después se recorren los cuatro formatos con su ficha.
+   En cualquier momento se puede pasar el mouse o tocar un mueble para verlo. Con "reducir movimiento" no hay
+   fijado ni recorrido: queda la escena armada e interactiva. Estilos: .f3 / .fmt en styles/diseno.css. */
+
+const INTRO = 0.16;                  // tramo del scroll para la entrada
+const TRAMO = 0.19;                  // tramo por formato
+const FINAL = INTRO + TRAMO * 4;     // después: vista general
+const PARADAS = [0, ...FORMATOS.map((_, i) => INTRO + TRAMO * (i + 0.5)), 1];
+
+function hayWebGL() {
+  try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; }
+}
+
+export default function Formatos() {
+  const [paso, setPaso] = useState(-1);          // formato que muestra el recorrido (-1 = ninguno)
+  const [elegido, setElegido] = useState();      // elección del usuario: undefined = seguir el recorrido, null = ninguno
+  const [sobre, setSobre] = useState(null);
+  const [listo, setListo] = useState(false);
+  const tour = paso >= 0 && paso < FORMATOS.length ? FORMATOS[paso].id : null;
+  const sel = elegido === undefined ? tour : elegido;
+  const activo = sobre || sel;
+  const f = FORMATOS.find((x) => x.id === activo);
+
+  const seccion = useRef(null), caja = useRef(null), lienzo = useRef(null), escena = useRef(null), puntos = useRef({});
+  const introT = useRef(prefersReducedMotion() ? 1 : 0), tHover = useRef(0);
+
+  /* Hover con un margen al soltar: pasar de un mueble a su número (o entre huecos) no lo hace parpadear. */
+  const hover = useCallback((id) => {
+    clearTimeout(tHover.current);
+    if (id) setSobre(id); else tHover.current = setTimeout(() => setSobre(null), 160);
+  }, []);
+  const elegir = (id) => setElegido(sel === id ? null : id);
+
+  /* Carga diferida del 3D (three.js va en su propio archivo): import() cuando la sección se acerca. */
+  useEffect(() => {
+    const el = caja.current;
+    if (!el || !hayWebGL()) return;
+    let vivo = true, io;
+    const cargar = () => {
+      io && io.disconnect();
+      import('../lib/escena3d.js').then(({ crearEscena }) => {
+        if (!vivo || !lienzo.current) return;
+        escena.current = crearEscena(lienzo.current, {
+          onHover: hover,
+          onSelect: (id) => setElegido(id),
+          puntos: puntos.current,
+          reducido: prefersReducedMotion(),
+        });
+        escena.current.intro(introT.current, true);
+        setListo(true);
+      }).catch(() => {});
+    };
+    if ('IntersectionObserver' in window) {
+      io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) cargar(); }, { rootMargin: '1000px 0px' });
+      io.observe(el);
+    } else cargar();
+    return () => { vivo = false; io && io.disconnect(); clearTimeout(tHover.current); escena.current && escena.current.destruir(); escena.current = null; };
+  }, [hover]);
+
+  /* Scroll con GSAP: fijado + entrada + recorrido por los cuatro formatos (con imán en cada parada). */
+  useEffect(() => {
+    const sec = seccion.current;
+    if (!sec) return;
+    const avanzar = (p) => {
+      introT.current = Math.min(1, p / INTRO);
+      escena.current && escena.current.intro(introT.current);
+      sec.style.setProperty('--avance', Math.min(1, Math.max(0, (p - INTRO) / (FINAL - INTRO))).toFixed(4));
+      const n = p < INTRO ? -1 : p >= FINAL ? FORMATOS.length : Math.floor((p - INTRO) / TRAMO);
+      setPaso((prev) => (prev === n ? prev : n));
+    };
+    const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        const nav = () => document.querySelector('.nav')?.offsetHeight || 64;
+        gsap.from('.f3__cab > *', { y: 34, opacity: 0, duration: 1, ease: 'power3.out', stagger: 0.08, scrollTrigger: { trigger: sec, start: 'top 80%' } });
+        gsap.fromTo(caja.current, { clipPath: 'inset(7% 5% 7% 5% round 22px)' }, {
+          clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none',
+          scrollTrigger: { trigger: sec, start: 'top bottom', end: () => `top ${nav()}px`, scrub: true },
+        });
+        ScrollTrigger.create({
+          trigger: sec, start: () => `top ${nav()}px`, end: '+=320%', pin: true, anticipatePin: 1, invalidateOnRefresh: true,
+          snap: { snapTo: PARADAS, duration: { min: 0.25, max: 0.7 }, delay: 0.08, ease: 'power2.inOut' },
+          onUpdate: (s) => avanzar(s.progress),
+          onRefresh: (s) => avanzar(s.progress),
+        });
+      });
+      mm.add('(prefers-reduced-motion: reduce)', () => { avanzar(1); });
+    }, sec);
+    const refrescar = () => ScrollTrigger.refresh();
+    window.addEventListener('load', refrescar);
+    return () => { window.removeEventListener('load', refrescar); ctx.revert(); };
+  }, []);
+
+  /* Al pasar a otra parada del recorrido se olvida la elección manual. */
+  useEffect(() => { setElegido(undefined); }, [paso]);
+  useEffect(() => { escena.current && escena.current.estado(activo, sel); }, [activo, sel, listo]);
+
+  /* En celular la lista es una fila con scroll: se corre sola para mostrar el formato activo. */
+  useEffect(() => {
+    const li = seccion.current && seccion.current.querySelector('.f3__lista button.on');
+    const fila = li && li.closest('.f3__lista');
+    if (fila && fila.scrollWidth > fila.clientWidth) fila.scrollTo({ left: li.offsetLeft - 24, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  }, [activo]);
+
+  const m = f && medidas(f);
+  const bajada = paso < 0 ? 'Bajá para entrar al ambiente.' : paso >= FORMATOS.length ? 'Tocá cualquiera para volver a verlo.' : 'Seguí bajando para recorrerlos, o tocá el que quieras.';
+
+  return (
+    <section id="formatos" className="f3" ref={seccion} aria-labelledby="h-formatos" onKeyDown={(e) => { if (e.key === 'Escape') setElegido(null); }}>
+      <div className="f3__panel">
+        <div className="f3__cab">
+          <p className="f3__etq lbl">01 / Los formatos</p>
+          <h2 id="h-formatos"><span>Cuatro formatos.</span> Una sola idea.</h2>
+          <p className="f3__bajada">{bajada}</p>
+        </div>
+
+        <ol className="f3__lista" aria-label="Formatos">
+          {FORMATOS.map((x, n) => {
+            const mx = medidas(x);
+            return (
+              <li key={x.id}>
+                <button type="button" className={activo === x.id ? 'on' : ''} aria-pressed={sel === x.id} aria-controls="fmt-ficha"
+                  onMouseEnter={() => hover(x.id)} onMouseLeave={() => hover(null)} onClick={() => elegir(x.id)}>
+                  <i>{String(n + 1).padStart(2, '0')}</i>
+                  <b>{x.nombre}</b>
+                  <span>{num(mx.W)} × {num(mx.H)}</span>
+                </button>
+              </li>
+            );
+          })}
+          <li className="f3__barra" aria-hidden="true"><span /></li>
+        </ol>
+
+        <div id="fmt-ficha" className="f3__ficha" aria-live="polite">
+          {f ? (
+            <div className="fmt__datos" key={f.id}>
+              <div className="fmt__tit"><b>{f.nombre}</b><span>{f.comp} · {f.uso}</span></div>
+              <dl>
+                <div><dt>Medidas</dt><dd>{num(m.W)} × {num(m.H)} cm</dd></div>
+                <div><dt>Desde</dt><dd>{moneda(f.precio)}</dd></div>
+                <div><dt>Tapa</dt><dd>{f.tapas.length ? 'Opcional: ' + f.tapas.map((t) => TAPAS[t].nombre.replace('Tapa ', '')).join(' o ') : 'Sin tapa'}</dd></div>
+              </dl>
+              <a className="fmt__ir" href={'#configurador/f=' + f.id}>Configurar este formato <span aria-hidden="true">→</span></a>
+            </div>
+          ) : (
+            <p className="fmt__ayuda">Dos módulos de 90 × 90 cm, A y B, que se combinan en cuatro formatos. Tocá un mueble para ver sus medidas y precio.</p>
+          )}
+        </div>
+      </div>
+
+      <div className={'f3__escena fmt__escena' + (listo ? ' listo' : '')} ref={caja}>
+        <img className="fmt__poster" src="assets/formatos-render.jpg" width="1600" height="900" loading="lazy" decoding="async"
+          alt="Ambiente con los cuatro formatos de la iblioteka: doble superior sobre un escritorio, cuádruple, doble vertical y doble inferior con tapa de madera." />
+        <div className="fmt__3d" ref={lienzo} />
+        {listo && FORMATOS.map((x, n) => (
+          <button key={x.id} type="button" ref={(b) => { if (b) puntos.current[x.id] = b; }} className={'fmt__punto' + (activo === x.id ? ' on' : '')}
+            aria-pressed={sel === x.id} aria-controls="fmt-ficha" aria-label={`${x.nombre}: ver medidas y precio`}
+            onMouseEnter={() => hover(x.id)} onMouseLeave={() => hover(null)} onClick={() => elegir(x.id)}>
+            {n + 1}<span className="fmt__nombre" aria-hidden="true">{x.nombre}</span>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
