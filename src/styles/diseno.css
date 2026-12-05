@@ -429,17 +429,20 @@ html { scroll-padding-top: var(--alto-nav); }
 .mad__card:focus-visible { outline: 2px solid var(--rojo); outline-offset: 6px; border-radius: 14px; }
 
 html:has(.mad__dlg[open]) { overflow: hidden; }
-.mad__dlg { width: min(1180px, calc(100vw - 32px)); max-width: none; max-height: calc(100svh - 32px); padding: 0; border: 0; border-radius: 20px; background: var(--blanco); color: var(--negro); overflow: hidden; overscroll-behavior: contain;
+.mad__dlg { width: min(1180px, calc(100vw - 32px)); max-width: none; max-height: calc(100svh - 32px); padding: 0; border: 0; border-radius: 20px; background: var(--blanco); color: var(--negro); overflow: visible; overscroll-behavior: contain;
   box-shadow: 0 30px 80px rgba(0, 0, 0, .35); }
 .mad__dlg[open] { animation: madEntra .55s var(--ease) both; }
 .mad__dlg::backdrop { background: rgba(14, 14, 14, .62); backdrop-filter: blur(4px); animation: madFondo .4s ease both; }
 @keyframes madEntra { from { opacity: 0; transform: translateY(24px) scale(.97); } to { opacity: 1; transform: none; } }
 @keyframes madFondo { from { opacity: 0; } to { opacity: 1; } }
-.mad__caja { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); max-height: calc(100svh - 32px); }
+.mad__caja { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); max-height: calc(100svh - 32px); border-radius: inherit; overflow: hidden; }
 .mad__img { position: relative; min-height: 0; background: var(--gris-100); }
 .mad__img img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 8%; animation: madFoto .9s var(--ease) both; }
 @keyframes madFoto { from { opacity: 0; transform: scale(1.05); } to { opacity: 1; transform: none; } }
-.mad__muestra { position: absolute; left: 20px; bottom: 20px; width: 56px; height: 56px; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 6px 20px rgba(0,0,0,.2); }
+/* muestra de color montada sobre la esquina inferior izquierda del popup, asomando por fuera */
+.mad__muestra { position: absolute; z-index: 2; left: -26px; bottom: -26px; width: 64px; height: 64px; border-radius: 50%; border: 5px solid #fff;
+  box-shadow: 0 10px 28px rgba(0,0,0,.35); animation: madMuestra .6s .2s var(--ease) both; }
+@keyframes madMuestra { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
 .mad__det { display: flex; flex-direction: column; gap: 18px; padding: clamp(24px, 3vw, 40px); overflow: auto; animation: fmtEntra .5s var(--ease) both; }
 .mad__arriba { display: flex; justify-content: space-between; align-items: center; }
 .mad__arriba .mad__etq { margin: 0; }
@@ -466,7 +469,9 @@ html:has(.mad__dlg[open]) { overflow: hidden; }
   .mad__dlg { width: 100vw; max-height: 100svh; height: 100svh; border-radius: 0; }
   .mad__caja { grid-template-columns: 1fr; grid-template-rows: 34svh minmax(0, 1fr); max-height: 100svh; height: 100%; }
   .mad__det { padding: 20px var(--margen) 24px; }
+  /* pantalla completa: no hay "afuera", queda montada sobre el borde entre la foto y la ficha */
+  .mad__muestra { left: var(--margen); bottom: auto; top: calc(34svh - 40px); width: 56px; height: 56px; border-width: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mad__dlg[open], .mad__dlg::backdrop, .mad__img img, .mad__det { animation: none; }
+  .mad__dlg[open], .mad__dlg::backdrop, .mad__img img, .mad__det, .mad__muestra { animation: none; }
 }

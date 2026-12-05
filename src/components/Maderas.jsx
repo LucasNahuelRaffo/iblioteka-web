@@ -67,11 +67,12 @@ export default function Maderas() {
 
       <dialog ref={dlg} className="mad__dlg" aria-labelledby="mad-tit" onClose={() => setAbierta(null)}
         onClick={(e) => { if (e.target === dlg.current) setAbierta(null); }}>
-        {m && (
+        {m && (<>
+          {/* muestra de color: fuera de la caja para poder asomar por la esquina del popup */}
+          <span className="mad__muestra" style={{ background: m.muestra }} aria-hidden="true" />
           <div className="mad__caja" key={m.id}>
             <div className="mad__img">
               <img src={m.foto} alt={`iblioteka doble superior con tapa de ${m.nombre.toLowerCase()}`} />
-              <span className="mad__muestra" style={{ background: m.muestra }} aria-hidden="true" />
             </div>
             <div className="mad__det">
               <div className="mad__arriba">
@@ -113,7 +114,7 @@ export default function Maderas() {
               </div>
             </div>
           </div>
-        )}
+        </>)}
       </dialog>
     </section>
   );
