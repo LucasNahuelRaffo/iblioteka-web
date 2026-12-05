@@ -26,6 +26,7 @@ export default function Formatos() {
   const [elegido, setElegido] = useState();      // elección del usuario: undefined = seguir el recorrido, null = ninguno
   const [sobre, setSobre] = useState(null);
   const [listo, setListo] = useState(false);
+  const [luz, setLuz] = useState(false);          // ambiente de noche con la tapa iluminada y las lámparas prendidas
   const tour = paso >= 0 && paso < FORMATOS.length ? FORMATOS[paso].id : null;
   const sel = elegido === undefined ? tour : elegido;
   const activo = sobre || sel;
@@ -104,6 +105,7 @@ export default function Formatos() {
   /* Al pasar a otra parada del recorrido se olvida la elección manual. */
   useEffect(() => { setElegido(undefined); }, [paso]);
   useEffect(() => { escena.current && escena.current.estado(activo, sel); }, [activo, sel, listo]);
+  useEffect(() => { escena.current && escena.current.luz(luz); }, [luz, listo]);
 
   /* En celular la lista es una fila con scroll: se corre sola para mostrar el formato activo. */
   useEffect(() => {
@@ -162,6 +164,12 @@ export default function Formatos() {
         <img className="fmt__poster" src="assets/formatos-render.jpg" width="1600" height="900" loading="lazy" decoding="async"
           alt="Ambiente con los cuatro formatos de la iblioteka: doble superior sobre un escritorio, cuádruple, doble vertical y doble inferior con tapa de madera." />
         <div className="fmt__3d" ref={lienzo} />
+        {listo && (
+          <button type="button" className={'fmt__luz' + (luz ? ' on' : '')} aria-pressed={luz} onClick={() => setLuz((x) => !x)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3Z" /></svg>
+            <span>{luz ? 'Apagar la luz' : 'Encender la luz'}</span>
+          </button>
+        )}
         {listo && FORMATOS.map((x, n) => (
           <button key={x.id} type="button" ref={(b) => { if (b) puntos.current[x.id] = b; }} className={'fmt__punto' + (activo === x.id ? ' on' : '')}
             aria-pressed={sel === x.id} aria-controls="fmt-ficha" aria-label={`${x.nombre}: ver medidas y precio`}

@@ -3,9 +3,10 @@ import { prefersReducedMotion } from '../hooks/motion.js';
 
 /* Portada: fotos en ambiente de fondo, de borde a borde, que van cambiando con fundido + zoom lento;
    el título y los botones (de la web de diseño) quedan por encima. Estilos en styles/diseno.css (.portada).
-   pos = object-position de cada foto, para que el mueble quede a la derecha del texto. */
+   pos = object-position de cada foto, para que el mueble quede a la derecha del texto.
+   limpio = el fondo desenfocado de esa foto deja manchas oscuras detrás del título: se difumina más. */
 const FOTOS = [
-  { src: 'assets/G1-living.jpg', pos: '50% 45%', alt: 'iblioteka cuádruple en un living, sobre un sillón claro, con libros y cerámicas' },
+  { src: 'assets/G1-living.jpg', pos: '50% 45%', limpio: true, alt: 'iblioteka cuádruple en un living, sobre un sillón claro, con libros y cerámicas' },
   { src: 'assets/G2-escritorio.jpg', pos: '50% 35%', alt: 'iblioteka doble superior sobre un escritorio de madera con lámpara y silla' },
   { src: 'assets/G4-lectura.jpg', pos: '60% 45%', alt: 'iblioteka doble vertical junto a un sillón de cuero y una lámpara de pie' },
   { src: 'assets/G5-comedor.jpg', pos: '50% 45%', alt: 'iblioteka cuádruple en un comedor con mesa redonda de madera y vajilla de cerámica' },
@@ -41,7 +42,7 @@ export default function Hero() {
     <section id="inicio" className="portada" aria-labelledby="h-nombre" ref={ref}>
       <div className="portada__fondo">
         {FOTOS.map((x, n) => (
-          <figure key={x.src} className={'portada__foto' + (n === i ? ' activa' : n === prev ? ' saliente' : '')} aria-hidden={n !== i}>
+          <figure key={x.src} className={'portada__foto' + (x.limpio ? ' portada__foto--limpia' : '') + (n === i ? ' activa' : n === prev ? ' saliente' : '')} aria-hidden={n !== i}>
             <img className="difuso" src={x.src} alt="" aria-hidden="true" loading={n === 0 ? 'eager' : 'lazy'} decoding="async" />
             <img className="nitida" src={x.src} width="896" height="1200" alt={x.alt} style={{ objectPosition: x.pos }}
               loading={n === 0 ? 'eager' : 'lazy'} fetchpriority={n === 0 ? 'high' : undefined} decoding="async" />

@@ -21,8 +21,8 @@ export default function Concepto() {
           <a className="cpt__link" href="#formatos">Conocé los formatos <span aria-hidden="true">→</span></a>
         </div>
         <figure className="cpt__foto rv">
-          <span className="cpt__marco"><img src="assets/quad-angulo.jpg" width="1200" height="1600" loading="lazy" alt="Detalle de la iblioteka vista en ángulo: placas curvas que dividen los estantes en el encuentro entre dos módulos." decoding="async" /></span>
-          <figcaption>Encuentro entre los módulos A y B</figcaption>
+          <span className="cpt__marco"><img src="assets/concepto-living.jpg" width="896" height="1200" loading="lazy" alt="iblioteka cuádruple en un living luminoso, con libros y cerámicas, sobre dos sillones bouclé y una mesa de travertino." decoding="async" /></span>
+          <figcaption>Cuádruple · 2A + 2B</figcaption>
         </figure>
       </div>
     </section>

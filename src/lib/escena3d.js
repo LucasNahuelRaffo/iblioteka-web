@@ -7,7 +7,9 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
    curvos (módulo B = espejo de A), con libros y cerámicas. Unidades en metros.
    Renderiza a demanda: solo dibuja mientras algo se anima; quieto no consume GPU.
 
-   API: estado(activo, seleccionado) · intro(t 0..1, la entrada animada que maneja el scroll) · destruir(). */
+   API: estado(activo, seleccionado) · intro(t 0..1, la entrada animada que maneja el scroll) · luz(on) · destruir().
+   luz(on): atardece el ambiente, aparece la tapa iluminada del doble superior (tira LED cálida que baña los
+   estantes) y se prenden las lámparas. Las luces existen desde el inicio en 0 → prender no recompila shaders. */
 
 const E = 0.012;           // espesor de placa (12 mm)
 const P = 0.144;           // profundidad del marco (14,4 cm)
@@ -49,7 +51,7 @@ const COLS = [[0.106, 0.15], [0.325, 0.18], [0.567, 0.17], [0.786, 0.15]];
 const FILAS = [[E, 0.235 - E / 2], [0.235 + E / 2, 0.465 - E / 2], [0.465 + E / 2, 0.695 - E / 2], [0.695 + E / 2, M - E]];
 
 const FORMATOS = {
-  doble_superior: { cols: 2, filas: 1, pared: 'fondo', x: 0.15, y: 1.2 },
+  doble_superior: { cols: 2, filas: 1, pared: 'fondo', x: 0.15, y: 1.2, iluminada: true },
   cuadruple: { cols: 2, filas: 2, pared: 'fondo', x: 2.75, y: 0.32 },
   doble_vertical: { cols: 1, filas: 2, pared: 'derecha', x: 0.35, y: 0.62 },
   doble_inferior: { cols: 2, filas: 1, pared: 'derecha', x: 1.45, y: 0.12, tapa: true },
@@ -108,7 +110,8 @@ export function crearEscena(contenedor, { onHover, onSelect, puntos, reducido })
   const camera = new THREE.PerspectiveCamera(30, 2, 0.1, 80);
 
   /* Luces: cielo cálido + sol de tarde desde adelante-izquierda (como una ventana) con sombras suaves. */
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xe9e2d8, 2.5));
+  const cielo = new THREE.HemisphereLight(0xffffff, 0xe9e2d8, 2.5);
+  scene.add(cielo);
   const sol = new THREE.DirectionalLight(0xfff6ea, 1.8);
   sol.position.set(-3, 7, 6);
   sol.target.position.set(3, 0.8, 0.5);
@@ -181,6 +184,11 @@ export function crearEscena(contenedor, { onHover, onSelect, puntos, reducido })
   malla(new THREE.CylinderGeometry(0.012, 0.012, 1.55, 8), negro, pie).position.y = 0.78;
   const tulipa = malla(new THREE.CylinderGeometry(0.13, 0.2, 0.24, 28, 1, true), mat(0xf2ede4, { side: THREE.DoubleSide, roughness: 0.9, emissive: 0xffe6bf, emissiveIntensity: 0.25 }), pie);
   tulipa.position.y = 1.62;
+  /* Luces de las lámparas (apagadas hasta que se pide luz). Sin sombras: no suman costo de shadow map. */
+  const focoPie = new THREE.PointLight(0xffc98a, 0, 6, 2); focoPie.position.set(XR - 0.42, 1.58, 0.36); scene.add(focoPie);
+  const focoMesa = new THREE.PointLight(0xffc070, 0, 3, 2); focoMesa.position.set(1.6, 1.1, 0.28); scene.add(focoMesa);
+  const matPantallaL = pantallaL.material;
+  const fondoDia = new THREE.Color(0xf7f5f1), fondoNoche = new THREE.Color(0x2a2520);
 
   /* ---- Mesa ratona redonda de roble sobre la alfombra, con libro y florero; puf tejido al lado ---- */
   const ratona = new THREE.Group(); ratona.position.set(3.75, 0, 2.45); scene.add(ratona);
@@ -247,6 +255,24 @@ export function crearEscena(contenedor, { onHover, onSelect, puntos, reducido })
       vasos.push({ x: W * 0.78, y: H + 0.02, s: 1.6, color: CERAMICA[1] }, { x: W * 0.86, y: H + 0.02, s: 1.1, color: CERAMICA[0] });
       for (let k = 0, y = H + 0.02; k < 4; k++) { const gros = 0.025 + k * 0.004; libros.push({ x: W * 0.2, y, w: 0.26 - k * 0.02, h: gros, d: 0.18, color: LIBROS[k * 2] }); y += gros; }
     }
+    /* Tapa iluminada: madera arriba del mueble con una tira LED en el vuelo del frente que baña los estantes.
+       Solo se ve con la luz prendida (opacidad y potencia siguen a luzV). */
+    let iluminada = null;
+    if (f.iluminada) {
+      const mt = mat(MADERA, { roughness: 0.55, transparent: true, opacity: 0 });
+      const tapa = malla(new THREE.BoxGeometry(W + 0.02, 0.02, P + 0.06), mt, cuerpo, false);
+      tapa.position.set(W / 2, H + 0.01, (P + 0.06) / 2);
+      const mLed = new THREE.MeshBasicMaterial({ color: 0xffd9a0, transparent: true, opacity: 0 }); desechar.push(mLed);
+      const tira = malla(new THREE.BoxGeometry(W - 0.04, 0.004, 0.012), mLed, cuerpo, false);
+      tira.position.set(W / 2, H - 0.002, P + 0.045);
+      /* Dos spots cálidos desde la tira, apuntando hacia abajo y al fondo del mueble (sin sombras). */
+      const leds = [0.27, 0.73].map((fx) => {
+        const s = new THREE.SpotLight(0xffc887, 0, 2.4, 1.15, 1, 2);
+        s.position.set(W * fx, H - 0.01, P + 0.08); s.target.position.set(W * fx, -0.5, 0.02);
+        cuerpo.add(s, s.target); return s;
+      });
+      iluminada = { mt, mLed, leds };
+    }
     const inst = (geo, lista, fn) => {
       if (!lista.length) return;
       const im = new THREE.InstancedMesh(geo, deco, lista.length); im.castShadow = im.receiveShadow = true;
@@ -261,7 +287,7 @@ export function crearEscena(contenedor, { onHover, onSelect, puntos, reducido })
     proxy.position.set(W / 2, H / 2, P / 2); proxy.userData.id = id; g.add(proxy); proxies.push(proxy);
     if (f.pared === 'fondo') g.position.set(f.x, f.y, 0);
     else { g.rotation.y = -Math.PI / 2; g.position.set(XR, f.y, f.x); }
-    g.userData = { id, W, H, idx, mats, cuerpo, despegue: 0, velo: 1, brillo: 0, aparece: 1, sombra: true };
+    g.userData = { id, W, H, idx, mats, cuerpo, iluminada, despegue: 0, velo: 1, brillo: 0, aparece: 1, sombra: true };
     scene.add(g); grupos[id] = g;
   });
   scene.updateMatrixWorld(true);
@@ -269,7 +295,7 @@ export function crearEscena(contenedor, { onHover, onSelect, puntos, reducido })
   /* ---- Cámara: vista general, vista de entrada (lejos y alto) y encuadre de cada formato ---- */
   const general = { pos: new THREE.Vector3(0.4, 1.6, 7.4), mira: new THREE.Vector3(3.35, 1.15, 0.8) };
   const lejana = { pos: new THREE.Vector3(), mira: new THREE.Vector3() };
-  let intro = 1, introObj = 1;
+  let intro = 1, introObj = 1, luzV = 0, luzObj = 0;
   const vista = (id) => {
     if (!id) { const t = suave(intro); return { pos: lejana.pos.clone().lerp(general.pos, t), mira: lejana.mira.clone().lerp(general.mira, t) }; }
     const g = grupos[id], { W, H } = g.userData;
@@ -307,6 +333,14 @@ export function crearEscena(contenedor, { onHover, onSelect, puntos, reducido })
     let sigue = false;
     if (Math.abs(introObj - intro) > 1e-4) { intro += (introObj - intro) * (reducido ? 1 : 0.12); sigue = true; } else intro = introObj;
     if (!sel) destino = vista(null);
+    /* Luz: fundido de ~1 s entre el día y el ambiente de noche con las luces cálidas prendidas. */
+    if (Math.abs(luzObj - luzV) > 1e-3) { luzV += (luzObj - luzV) * (reducido ? 1 : 0.06); sigue = true; } else luzV = luzObj;
+    const l = suave(luzV);
+    cielo.intensity = 2.5 - 1.95 * l; sol.intensity = 1.8 - 1.6 * l;
+    scene.background.copy(fondoDia).lerp(fondoNoche, l);
+    focoPie.intensity = 2.2 * l; focoMesa.intensity = 1.1 * l;
+    tulipa.material.emissiveIntensity = 0.25 + 1.6 * l;
+    matPantallaL.emissive.setHex(0xffb24a); matPantallaL.emissiveIntensity = 0.7 * l;
     const lerpV = (a, b) => { a.lerp(b, k); if (a.distanceToSquared(b) > 1e-7) sigue = true; };
     lerpV(cam.pos, destino.pos); lerpV(cam.mira, destino.mira);
     if (!reducido) { paralaje.lerp(puntero, 0.07); if (paralaje.distanceToSquared(puntero) > 1e-6) sigue = true; }
@@ -330,6 +364,10 @@ export function crearEscena(contenedor, { onHover, onSelect, puntos, reducido })
       const op = u.velo * aparece;
       u.mats.forEach((m) => { m.opacity = op; m.depthWrite = op > 0.99; });
       u.mats[0].emissive.setScalar(u.brillo * 0.07);
+      if (u.iluminada) {
+        const li = op * l, { mt, mLed, leds } = u.iluminada;
+        mt.opacity = li; mt.depthWrite = li > 0.99; mLed.opacity = li; leds.forEach((s) => { s.intensity = 3.2 * li; });
+      }
       const sombra = op > 0.5;
       if (u.sombra !== sombra) { u.sombra = sombra; u.cuerpo.traverse((o) => { if (o.isMesh) o.castShadow = sombra; }); }
       u.cuerpo.visible = aparece > 0.001;
@@ -399,6 +437,7 @@ export function crearEscena(contenedor, { onHover, onSelect, puntos, reducido })
       if (inmediato) { intro = introObj; destino = vista(sel); cam.pos.copy(destino.pos); cam.mira.copy(destino.mira); }
       pedir();
     },
+    luz(on) { luzObj = on ? 1 : 0; pedir(); },
     destruir() {
       cancelAnimationFrame(raf); ro.disconnect();
       el.removeEventListener('pointermove', mover); el.removeEventListener('pointerleave', salir); el.removeEventListener('click', click);
