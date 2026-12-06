@@ -94,8 +94,8 @@ export default function Detalles() {
           <Card title="Formato cuádruple" num="02" Ig={IgCuadruple} value={<span className="det-num"><Counter to={181.2} dec={1} />{unit}</span>} text="De lado, con una luz sugerida de 1,2 cm entre módulos." />
           <Card title="Altura sugerida" num="03" Ig={IgAltura} value={<span className="det-num"><Counter to={32} />{unit}</span>} text="Desde el piso hasta la base del formato cuádruple." />
           <Card title="Material" num="04" Ig={IgMaterial} value={<span className="det-palabra">Melamina sobre MDF, 12 mm</span>} text="Color ceniza. Alta resistencia y fácil mantenimiento." />
-          <Card title="Profundidad" num="06" Ig={IgProfundidad} value={<span className="det-num"><Counter to={14.4} dec={1} /> → <Counter to={40} />{unit}</span>} text="Del marco a la parte más saliente de la curva." />
-          <Card tono="clara" tam="ancha" title="Tapa extra" num="05" Ig={IgTapa} value={<span className="det-palabra">Madera enchapada laqueada</span>} text="Opcional para los formatos doble superior y doble inferior."
+          <Card title="Profundidad" num="05" Ig={IgProfundidad} value={<span className="det-num"><Counter to={14.4} dec={1} /> a <Counter to={40} />{unit}</span>} text="14,4 cm de marco; con la curva, hasta 40 cm en su punto más saliente." />
+          <Card tono="clara" tam="ancha" title="Tapa extra" num="06" Ig={IgTapa} value={<span className="det-palabra">Madera enchapada laqueada</span>} text="Opcional para los formatos doble superior y doble inferior."
             extra={<ul className="det-maderas">{MADERAS_TAPA.map(([n, c]) => <li key={n}><i style={{ background: c }} />{n}</li>)}</ul>} />
         </div>
 

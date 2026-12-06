@@ -38,7 +38,7 @@ export const TEXTOS = {
   condiciones: 'Instalación, seña, medios de pago, plazos y validez del presupuesto: a confirmar por WhatsApp.',
   provisorio: 'Precio provisorio',
   mensajeProvisorio: 'Aviso: es un precio provisorio, sujeto a confirmación.',
-  tapaNoDisponible: 'Este formato no admite tapa.',
+  tapaNoDisponible: 'Este formato no lleva tapa: la tapa de madera es opcional en el doble superior y el doble inferior.',
   iluminadaNoDisponible: 'La tapa iluminada solo está disponible en el doble superior.',
   descartada: 'Se quitó la tapa elegida porque este formato no la admite.',
   muestraComun: 'Foto de referencia de la tapa; la madera elegida puede variar.',

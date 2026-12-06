@@ -156,7 +156,7 @@ export default function Formatos() {
               <dl>
                 <div><dt>Medidas</dt><dd>{num(m.W)} × {num(m.H)} cm</dd></div>
                 <div><dt>Desde</dt><dd>{moneda(f.precio)}</dd></div>
-                <div><dt>Tapa</dt><dd>{f.tapas.length ? 'Opcional: ' + f.tapas.map((t) => TAPAS[t].nombre.replace('Tapa ', '')).join(' o ') : 'Sin tapa'}</dd></div>
+                <div className="fmt__tapa"><dt>Tapa de madera</dt><dd>{f.tapas.length ? 'Opcional, ' + f.tapas.map((t) => TAPAS[t].nombre.replace('Tapa ', '')).join(' o ') : 'No lleva'}</dd></div>
               </dl>
               <a className="fmt__ir" href={'#configurador/f=' + f.id}>Configurar este formato <span aria-hidden="true">→</span></a>
             </div>

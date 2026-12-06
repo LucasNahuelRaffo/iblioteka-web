@@ -16,7 +16,7 @@ export default function Preguntas() {
       <div style={{ maxWidth: 1320, margin: '0 auto', padding: '0 32px', display: 'flex', flexWrap: 'wrap', gap: 48, ...flat, opacity: 1 }}>
         <div style={{ flex: '1 1 320px', display: 'flex', flexDirection: 'column', gap: 18, ...flat, opacity: 1, transform: 'none', mixBlendMode: 'normal' }}>
           <p className="lbl" style={{ margin: 0, fontSize: 12, fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#6A6A6A', ...flat, opacity: 1 }}>09 / Preguntas</p>
-          <h2 style={{ margin: 0, fontSize: 'clamp(36px, 4.4vw, 64px)', fontWeight: 800, letterSpacing: '-0.05em', lineHeight: 1, ...flat, opacity: 1, color: '#111111' }}>Lo que siempre<br />nos preguntan.</h2>
+          <h2 style={{ margin: 0, fontSize: 'clamp(36px, 4.4vw, 64px)', fontWeight: 800, letterSpacing: '-0.05em', lineHeight: 1, ...flat, opacity: 1, color: '#111111' }}>Lo que siempre{' '}<br />nos preguntan.</h2>
         </div>
         <div style={{ flex: '1.6 1 520px', display: 'flex', flexDirection: 'column', ...flat, opacity: 1, transform: 'none' }}>
           {FAQ.map(([q, a], i) => (

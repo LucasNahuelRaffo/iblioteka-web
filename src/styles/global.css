@@ -129,7 +129,7 @@ summary:hover{transform:translate3d(6px,0,0)}
 .cta-line:hover{background:var(--negro);color:#fff}
 /* ---- Etiqueta de sección: marcador rojo cuadrado ---- */
 .lbl{display:inline-flex;align-items:center;gap:10px}
-.lbl::before{content:"";width:8px;height:8px;background:var(--rojo);flex:none}
+.lbl::before{content:"";width:8px;height:8px;background:currentColor;opacity:.55;flex:none}
 
 /* ---- Imágenes: aparecen con fundido al terminar de cargar (sin "saltos") ---- */
 img[loading="lazy"]{transition:opacity .7s ease,transform 1.8s var(--ease)}

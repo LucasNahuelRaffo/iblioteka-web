@@ -3,12 +3,11 @@ import { WA_GENERAL } from '../config.js';
 
 /* Header estilo web de diseño: blanco, marca en negro, links grises y "Presupuestar" en rojo.
    Debajo de 960px los links pasan a un menú desplegable. */
+/* 5 secciones: el configurador ya tiene su propio acceso en el botón "Presupuestar". */
 const LINKS = [
   ['#formatos', 'Formatos'],
-  ['#configurador', 'Configurador'],
   ['#concepto', 'Concepto'],
   ['#ambientes', 'Ambientes'],
-  ['#detalles', 'Detalles'],
   ['#showroom', 'Showroom'],
   ['#preguntas', 'Preguntas'],
 ];

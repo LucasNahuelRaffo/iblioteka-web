@@ -57,7 +57,7 @@ export default function Ambientes() {
         <p className="rv lbl" style={{ margin: 0, fontSize: 12, fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#6A6A6A' }}>04 / En tu espacio</p>
         <div className="rv" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-start', gap: 8, alignItems: 'flex-start', flexDirection: 'column' }}>
           <h2 style={h2}>Funcional.</h2>
-          <h2 style={{ ...h2, textAlign: 'left' }}><span style={accent}>Curvas</span> que ordenan.<br />Módulos que <span style={accent}>se adaptan</span>.</h2>
+          <h2 style={{ ...h2, textAlign: 'left' }}><span style={accent}>Curvas</span> que ordenan.{' '}<br />Módulos que<span style={accent}>se adaptan</span>.</h2>
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 32, alignItems: 'flex-start' }}>
           <div className="rv" style={{ display: 'flex', gap: 20, alignItems: 'flex-end', flex: '1 1 280px' }}>

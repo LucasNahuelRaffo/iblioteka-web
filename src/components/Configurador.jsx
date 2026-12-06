@@ -80,8 +80,10 @@ export default function Configurador() {
   const P = getPared(paredId);
   const d = medidas(f);
   const c = calcular(e);
-  const mk = f.calculada ? '*' : '';
-  const medidaTxt = num(d.W) + ' × ' + num(d.H) + ' cm' + (f.calculada ? ' *' : '');
+  /* Medidas calculadas y precios provisorios: un solo aviso discreto debajo del total (ver cfg__nota). */
+  const mk = '';
+  const medidaTxt = num(d.W) + ' × ' + num(d.H) + ' cm';
+  const porConfirmar = c.provisorio || f.calculada;
 
   /* ---- esquema ---- */
   const key = e.f + '|' + sep;
@@ -100,8 +102,7 @@ export default function Configurador() {
   const dx0 = L.x0 - 70, dx1 = L.x0 + L.w + 70;
   const mesa = 'M' + dx0 + ' ' + DESK_Y + 'H' + dx1 + 'M' + (dx0 + 30) + ' ' + DESK_Y + 'V892M' + (dx1 - 30) + ' ' + DESK_Y + 'V892';
   const rot1 = conTapa ? TAPAS[e.t].nombre + ' · ' + madera(e.m).nombre : '';
-  const rot2 = conTapa ? '(' + 'espesor no representado' + (ilum ? '; iluminación ilustrativa' : '') + ')' : '';
-  const rotY = abajo ? tapaBase + 32 : tapaY - 44;
+  const rotY = abajo ? tapaBase + 32 : tapaY - 22;
   /* cotas: horizontal arriba en el doble superior (abajo queda la luz y la mesa), abajo en el resto */
   const cotaArriba = e.f === 'doble_superior';
   const yH = cotaArriba ? L.y0 - 34 : L.y0 + modH + 40;
@@ -177,7 +178,7 @@ export default function Configurador() {
             {conTapa && <span className="pildora"><span className="dot-m" style={{ background: madera(e.m).muestra }} />{TAPAS[e.t].nombre}</span>}
           </div>
 
-          <svg className="esc" role="img" aria-label={aria} viewBox={angosto ? '290 -140 960 1140' : '0 -140 1500 1140'} preserveAspectRatio="xMidYMax meet">
+          <svg className="esc" role="img" aria-label={aria} viewBox={angosto ? '290 -30 920 960' : '220 -90 1060 1050'} preserveAspectRatio="xMidYMax meet">
             <defs>
               <linearGradient id="luz-v" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0" stopColor="rgb(255,236,190)" stopOpacity=".9" />
@@ -210,8 +211,8 @@ export default function Configurador() {
               {L.desk && <ellipse cx={L.x0 + L.w / 2} cy={DESK_Y} rx={L.w / 2 + 60} ry="22" fill="url(#luz-pool)" />}
             </g>
 
-            {/* mesa ilustrativa (doble superior) */}
-            <g className="cf-mesa" opacity={L.desk ? 0.75 : 0} fill="none" stroke={P.linea} strokeWidth="4" strokeLinecap="round">
+            {/* mesa de referencia (doble superior): apenas sugerida para no robarle protagonismo al mueble */}
+            <g className="cf-mesa" opacity={L.desk ? 0.35 : 0} fill="none" stroke={P.linea} strokeWidth="4" strokeLinecap="round">
               <path d={mesa} />
             </g>
 
@@ -232,7 +233,6 @@ export default function Configurador() {
               {conTapa && (
                 <text className="cf-rot" x={L.x0} y={rotY} fill={P.texto}>
                   <tspan x={L.x0}>{rot1}</tspan>
-                  <tspan x={L.x0} dy="28" style={{ fontWeight: 400, opacity: 0.8 }}>{rot2}</tspan>
                 </text>
               )}
             </g>
@@ -253,8 +253,8 @@ export default function Configurador() {
           </svg>
 
           <div className="escena__pie">
-            <p className={'escena__nota' + (aviso ? ' aviso' : '')} aria-live="polite">{aviso || (f.calculada ? TEXTOS.notaCalculada : '')}</p>
-            <p className="escena__rotulo">{L.desk ? 'Esquema a escala · mesa ilustrativa, no incluida' : 'Esquema a escala'}</p>
+            <p className={'escena__nota' + (aviso ? ' aviso' : '')} aria-live="polite">{aviso}</p>
+            <p className="escena__rotulo">Esquema a escala</p>
           </div>
         </div>
 
@@ -274,9 +274,10 @@ export default function Configurador() {
 
           <fieldset className="grupo">
             <legend>Tapa de madera</legend>
-            <div className="opciones pildoras">
-              {ORDEN_TAPAS.map((t) => {
-                const disp = t === 'ninguna' || f.tapas.includes(t);
+            {/* Solo las tapas que admite el formato; si no admite ninguna, solo el texto que explica por qué. */}
+            {f.tapas.length > 0 && <div className="opciones pildoras">
+              {ORDEN_TAPAS.filter((t) => t === 'ninguna' || f.tapas.includes(t)).map((t) => {
+                const disp = true;
                 return (
                   <label key={t} className="opcion">
                     <input type="radio" name="cf-t" value={t} checked={e.t === t} disabled={!disp} onChange={() => cambiar({ t })} />
@@ -290,7 +291,7 @@ export default function Configurador() {
                   </label>
                 );
               })}
-            </div>
+            </div>}
             {notaTapa && <p className="nota-grupo">{notaTapa}</p>}
           </fieldset>
 
@@ -305,7 +306,7 @@ export default function Configurador() {
                   </label>
                 ))}
               </div>
-              <p className="nota-grupo">Colores de muestra provisorios. Madera enchapada y laqueada.</p>
+              <p className="nota-grupo">Madera enchapada y laqueada.</p>
               <div className="cfg__muestra">
                 <div className="recorte" role="img" aria-label={'Foto de la tapa de madera de ' + madera(e.m).nombre}>
                   <img src={madera(e.m).foto} width="1200" height="896" alt="" />
@@ -349,7 +350,7 @@ export default function Configurador() {
             <ul className="renglones" aria-live="polite">
               {c.renglones.map((r) => (
                 <li key={r.etiqueta}>
-                  <span>{r.etiqueta}{r.estado !== 'confirmado' && <span className="prov">{TEXTOS.provisorio}</span>}</span>
+                  <span>{r.etiqueta}</span>
                   <span className="monto">{r.incluida ? 'Sin costo adicional' : moneda(r.monto)}</span>
                 </li>
               ))}
@@ -361,7 +362,7 @@ export default function Configurador() {
 
           <div className="cfg__fijo">
             <div className="total"><span className="etq">Total</span><span className="monto">{moneda(c.total)}</span></div>
-            {c.provisorio && <span className="sello-prov">{TEXTOS.provisorio}</span>}
+            {porConfirmar && <span className="cfg__nota">Precios y medidas de referencia, sujetos a confirmación.</span>}
             <a className="boton" href={wa(mensaje(e, sep))} target="_blank" rel="noopener">Continuar por WhatsApp</a>
           </div>
         </div>
