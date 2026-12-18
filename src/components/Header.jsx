@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react';
 import { WA_GENERAL } from '../config.js';
+import Marca from './Marca.jsx';
 
-/* Header estilo web de diseño: blanco, marca en negro, links grises y "Presupuestar" en rojo.
+/* Header: botón rojo de IRIZAR KON + logotipo, links y "Presupuestar" en rojo.
    Debajo de 960px los links pasan a un menú desplegable. */
-/* 5 secciones: el configurador ya tiene su propio acceso en el botón "Presupuestar". */
+/* Orden y nombres de las Correcciones 1.2. El configurador tiene su acceso en el botón "Presupuestar";
+   "Instructivos" lleva a la sección Detalles. */
 const LINKS = [
-  ['#formatos', 'Formatos'],
   ['#concepto', 'Concepto'],
-  ['#ambientes', 'Ambientes'],
-  ['#showroom', 'Showroom'],
-  ['#preguntas', 'Preguntas'],
+  ['#ambientes', 'Espacios'],
+  ['#formatos', 'Formatos'],
+  ['#showroom', 'Estudio'],
+  ['#detalles', 'Instructivos'],
 ];
 
 export default function Header() {
@@ -32,17 +34,10 @@ export default function Header() {
   return (
     <header className={'nav' + (abierto ? ' abierto' : '')}>
       <div className="nav__in">
-        <a className="firma" href="#inicio" onClick={cerrar} aria-label="iblioteka, ir al inicio">
-          {/* Isotipo de IRIZAR KON (el del favicon de la web de diseño), redibujado en vector. */}
-          <svg className="firma__logo" viewBox="0 0 48 48" aria-hidden="true">
-            <g fill="currentColor" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round">
-              <path d="M1.8 23.5 8 17.2l6.3 6.3L8 29.8Z" />
-              <path d="M16.2 8.6 23.3 1.6l6.6 5.8-13.7 13Z" />
-              <path d="M19.6 23.5 39.3 17l6.1 6.5-6.1 6.4Z" />
-              <path d="M16.2 26.6l13.7 12.9-6.6 6-7.1-7Z" />
-            </g>
-          </svg>
-          <span className="firma__texto">iblioteka</span>
+        <a className="firma" href="#inicio" onClick={cerrar} aria-label="iblioteka de IRIZAR KON, ir al inicio">
+          {/* Logo botón rojo de IRIZAR KON (imagen enviada por el estudio; reemplazar por el PNG original cuando llegue). */}
+          <img className="firma__logo" src="assets/ik-boton.png" width="64" height="64" alt="" aria-hidden="true" decoding="async" />
+          <Marca className="firma__texto" />
         </a>
         <nav className="nav__links" id="nav-links" aria-label="Principal">
           {LINKS.map(([href, label], n) => (

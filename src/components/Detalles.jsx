@@ -1,116 +1,174 @@
-import Counter from './Counter.jsx';
+import { useState } from 'react';
+import { PlanoModulo, PlanoFormato } from './Planos.jsx';
+import { MaderaDialog, ElasticoDialog, INFO_MADERA } from './Materiales.jsx';
+import { FORMATOS, MADERAS, ELASTICOS, medidas, num } from '../data/catalogo.js';
+import { VIDEOS, CAJA } from '../data/instructivos.js';
 
-const SAND = '#E4E4E4', INK = '#0E0E0E';
+/* 06 / Detalles e instructivos (Correcciones 1.2): seis bloques, 17 cuadrantes.
+   6.1 Módulos (2) · 6.2 Formatos (4) · 6.3 Materiales (3) · 6.4 Unboxing (2) · 6.5 Ensamble (2) · 6.6 Instalación (4).
+   Absorbe las antiguas secciones Maderas (pop-up) y La caja (dentro de Unboxing). Estilos: .ins-* y .pl-* en diseno.css. */
 
-/* ---- Ilustraciones animadas de cada tarjeta (las clases mA, q1, lift, etc. viven en global.css) ---- */
-const igProps = (stroke) => ({ className: 'ig', viewBox: '0 0 240 84', 'aria-hidden': true, fill: 'none', stroke, strokeWidth: 2, strokeLinecap: 'round' });
+const BLOQUES = [['modulos', 'Módulos'], ['formatos', 'Formatos'], ['materiales', 'Materiales'], ['unboxing', 'Unboxing'], ['ensamble', 'Ensamble'], ['instalacion', 'Instalación']];
+const PROF = '14,4 a 40 cm';
+const EXTRA_FORMATO = { cuadruple: ['Altura sugerida', '32 cm del piso a la base'] };
 
-const IgModulo = () => (
-  <svg {...igProps(INK)}>
-    <g className="mA"><rect x="48" y="4" width="66" height="66" rx="2" /><path d="M64 4C60 26 60 48 64 70M86 4C90 26 90 48 86 70M48 24C70 20 92 20 114 24M48 48C70 52 92 52 114 48" /></g>
-    <g className="mB"><rect x="126" y="4" width="66" height="66" rx="2" /><path d="M154 4C150 26 150 48 154 70M176 4C180 26 180 48 176 70M126 24C148 20 170 20 192 24M126 48C148 52 170 52 192 48" /></g>
-    <path className="dr" pathLength="1" d="M48 80H192" strokeWidth="1.5" />
-  </svg>
-);
-
-const IgCuadruple = () => (
-  <svg {...igProps(SAND)}>
-    <g className="q q1"><rect x="86" y="6" width="32" height="32" rx="1.5" /><path d="M106 6C102 18 102 28 108 38M86 24C98 21 110 21 118 26" /></g>
-    <g className="q q2"><rect x="120" y="6" width="32" height="32" rx="1.5" /><path d="M132 6C136 18 136 28 130 38M120 26C130 21 142 21 152 24" /></g>
-    <g className="q q3"><rect x="86" y="40" width="32" height="32" rx="1.5" /><path d="M108 40C102 50 102 60 106 72M86 54C98 57 110 57 118 52" /></g>
-    <g className="q q4"><rect x="120" y="40" width="32" height="32" rx="1.5" /><path d="M130 40C136 50 136 60 132 72M120 52C130 57 142 57 152 54" /></g>
-  </svg>
-);
-
-const IgAltura = () => (
-  <svg {...igProps(SAND)}>
-    <path d="M40 80H200" strokeWidth="1.5" opacity="0.6" />
-    <g className="lift"><rect x="70" y="10" width="76" height="40" rx="2" /><path d="M88 10C84 22 84 38 88 50M108 10C112 22 112 38 108 50M128 10C124 22 124 38 128 50" /></g>
-    <path className="bar" d="M164 52V79M158 52H170M158 79H170" strokeWidth="1.5" />
-    <text className="fadeT" x="176" y="70" fill={SAND} stroke="none" fontSize="12" fontWeight="700" fontFamily="Inter, sans-serif">32 cm</text>
-  </svg>
-);
-
-const IgMaterial = () => (
-  <svg {...igProps(SAND)}>
-    <rect className="lyT" x="50" y="24" width="140" height="6" rx="1" fill={SAND} stroke="none" />
-    <rect x="50" y="32" width="140" height="20" rx="1" />
-    <path d="M60 52L72 32M76 52L88 32M92 52L104 32M108 52L120 32M124 52L136 32M140 52L152 32M156 52L168 32M172 52L184 32" strokeWidth="1" opacity="0.55" />
-    <rect className="lyB" x="50" y="54" width="140" height="6" rx="1" fill={SAND} stroke="none" />
-  </svg>
-);
-
-const IgTapa = () => (
-  <svg {...igProps(INK)}>
-    <rect className="slab" x="62" y="18" width="96" height="9" rx="2" fill="#D8BC92" strokeWidth="1.5" />
-    <g><rect x="66" y="32" width="88" height="46" rx="2" /><path d="M84 32C80 44 80 66 84 78M110 32C114 44 114 66 110 78M136 32C132 44 132 66 136 78M66 54C88 50 132 50 154 54" /></g>
-    <circle className="dot" cx="190" cy="34" r="6" fill="#D8BC92" strokeWidth="1.2" />
-    <circle className="dot dot2" cx="190" cy="52" r="6" fill="#8A5A35" strokeWidth="1.2" />
-    <circle className="dot dot3" cx="190" cy="70" r="6" fill="#C29A62" strokeWidth="1.2" />
-  </svg>
-);
-
-const IgProfundidad = () => (
-  <svg {...igProps(SAND)}>
-    <path d="M60 4V80" strokeWidth="1.5" opacity="0.5" />
-    <rect x="60" y="14" width="30" height="56" rx="1" />
-    <path className="dr" pathLength="1" d="M90 14C138 20 150 32 150 42C150 52 138 64 90 70" />
-    <path className="grow" d="M60 80H150M60 76V84M150 76V84" strokeWidth="1.5" />
-    <text className="fadeT" x="158" y="46" fill={SAND} stroke="none" fontSize="12" fontWeight="700" fontFamily="Inter, sans-serif">40 cm</text>
-  </svg>
-);
-
-/* ---- Tarjeta. tono: clara (arena) u oscura (borde). tam: grande (destacada, 2 filas) o ancha (toda la fila).
-   Layout y responsive en styles/diseno.css (.det-*). ---- */
-function Card({ tono = 'oscura', tam, title, num, Ig, value, text, extra }) {
+function Bloque({ id, n, titulo, bajada, children }) {
   return (
-    <article className={'det-card det-card--' + tono + (tam ? ' det-card--' + tam : '') + ' rv'}>
-      <header className="det-card__cab"><span>{title}</span><span className="n">{num}</span></header>
-      <div className="det-card__ig"><Ig /></div>
-      <div className="det-card__valor">{value}</div>
-      <div className="det-card__txt"><p>{text}</p>{extra}</div>
-    </article>
+    <div className="ins-bloque rv" id={'det-' + id} aria-labelledby={'h-det-' + id} role="group">
+      <header className="ins-bloque__cab">
+        <span className="ins-n">6.{n}</span>
+        <h3 id={'h-det-' + id}>{titulo}</h3>
+        {bajada && <p>{bajada}</p>}
+      </header>
+      {children}
+    </div>
   );
 }
 
-const unit = <span className="det-u"> cm</span>;
-const MADERAS_TAPA = [['Kiri', '#D8BC92'], ['Paraíso', '#8A5A35'], ['Guatambú', '#C29A62']];
+function Datos({ filas }) {
+  return (
+    <dl className="ins-datos">
+      {filas.map(([dt, dd]) => <div key={dt}><dt>{dt}</dt><dd>{dd}</dd></div>)}
+    </dl>
+  );
+}
 
-const figure = { margin: 0, display: 'flex', flexDirection: 'column', gap: 14 };
-const capLine = { paddingTop: 12, borderTop: '1px solid #2C2C2C' };
-
+function Video({ v, grupo }) {
+  return (
+    <figure className="ins-video">
+      <div className="ins-video__marco">
+        {v.src
+          ? <video controls preload="none" playsInline poster={v.poster || undefined} src={v.src} aria-label={grupo + ' · ' + v.titulo} />
+          : <div className="ins-video__ph"><span className="ins-play" aria-hidden="true" /><span>Video próximamente</span></div>}
+      </div>
+      <figcaption><span>{grupo}</span><b>{v.titulo}</b></figcaption>
+    </figure>
+  );
+}
 
 export default function Detalles() {
+  const [madera, setMadera] = useState(null);
+  const [elastico, setElastico] = useState(null);
+
   return (
-    <section id="detalles" style={{ padding: 'clamp(80px, 9vw, 140px) 0', background: INK, color: '#F5F5F5' }}>
-      <div style={{ padding: '0 var(--margen)', display: 'flex', flexDirection: 'column', gap: 56 }}>
-        <div className="rv" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 32, flexWrap: 'wrap' }}>
-          <h2 style={{ margin: 0, fontSize: 'clamp(36px, 4.8vw, 72px)', fontWeight: 800, letterSpacing: '-0.05em', lineHeight: 1 }}><span style={{ color: SAND }}>Pensada</span> al detalle.</h2>
-          <span className="lbl" style={{ fontSize: 18, fontWeight: 600, color: SAND }}>05 / Detalles</span>
+    <section id="detalles" className="ins" aria-labelledby="h-detalles">
+      <div className="sec-in">
+        <div className="ins-cab rv">
+          <div>
+            <p className="sec-id sec-id--claro">06 / Detalles e instructivos</p>
+            <h2 id="h-detalles" className="t-titulo"><span>Pensada</span> al detalle.</h2>
+          </div>
+          <nav className="ins-indice" aria-label="Bloques de detalles e instructivos">
+            {BLOQUES.map(([id, n], i) => <a key={id} href={'#det-' + id} style={{ '--k': i }}><span>6.{i + 1}</span>{n}</a>)}
+          </nav>
         </div>
 
-        <div className="det-grid">
-          <Card tono="clara" tam="grande" title="Módulo" num="01" Ig={IgModulo} value={<span className="det-num"><Counter to={90} /> × <Counter to={90} />{unit}</span>} text="Dos módulos, A y B. Cada uno funciona solo o combinado." />
-          <Card title="Formato cuádruple" num="02" Ig={IgCuadruple} value={<span className="det-num"><Counter to={181.2} dec={1} />{unit}</span>} text="De lado, con una luz sugerida de 1,2 cm entre módulos." />
-          <Card title="Altura sugerida" num="03" Ig={IgAltura} value={<span className="det-num"><Counter to={32} />{unit}</span>} text="Desde el piso hasta la base del formato cuádruple." />
-          <Card title="Material" num="04" Ig={IgMaterial} value={<span className="det-palabra">Melamina sobre MDF, 12 mm</span>} text="Color ceniza. Alta resistencia y fácil mantenimiento." />
-          <Card title="Profundidad" num="05" Ig={IgProfundidad} value={<span className="det-num"><Counter to={14.4} dec={1} /> a <Counter to={40} />{unit}</span>} text="14,4 cm de marco; con la curva, hasta 40 cm en su punto más saliente." />
-          <Card tono="clara" tam="ancha" title="Tapa extra" num="06" Ig={IgTapa} value={<span className="det-palabra">Madera enchapada laqueada</span>} text="Opcional para los formatos doble superior y doble inferior."
-            extra={<ul className="det-maderas">{MADERAS_TAPA.map(([n, c]) => <li key={n}><i style={{ background: c }} />{n}</li>)}</ul>} />
-        </div>
+        <Bloque id="modulos" n={1} titulo="Módulos" bajada="Dos módulos de 90 × 90 cm: B es el espejo de A. Cada uno funciona solo o combinado.">
+          <div className="ins-grilla ins-grilla--2">
+            {['A', 'B'].map((t) => (
+              <article key={t} className="ins-card">
+                <header className="ins-card__cab"><b>Módulo {t}</b><span>90 × 90 cm</span></header>
+                <PlanoModulo tipo={t} />
+                <Datos filas={[
+                  ['Medidas', '90 × 90 cm'],
+                  ['Profundidad', PROF],
+                  ['Placas', 'Melamina de 12 mm, base MDF'],
+                  ['Huecos', '16, en grilla curva de 4 × 4'],
+                ]} />
+              </article>
+            ))}
+          </div>
+          <p className="ins-nota">Dibujos de referencia hechos a partir de fotos del producto; el perfil es aproximado.</p>
+        </Bloque>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(440px, 100%), 1fr))', gap: 14 }}>
-          <figure className="rv" style={figure}>
-            <div style={{ borderRadius: 6, overflow: 'hidden', aspectRatio: '4 / 3', background: '#F5F5F5' }}><img loading="lazy" decoding="async" src="assets/C1-cuadruple.jpg" alt="iblioteka formato cuádruple, vacía, colgada en una pared blanca" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} /></div>
-            <figcaption style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 14, ...capLine }}><span style={{ fontWeight: 700, color: '#F5F5F5' }}>Cuádruple · 2A + 2B</span><span style={{ color: '#B5B5B5' }}>181,2 × 181,2 cm</span></figcaption>
-          </figure>
-          <figure className="rv" style={figure}>
-            <div style={{ borderRadius: 6, overflow: 'hidden', aspectRatio: '4 / 3', background: '#F5F5F5' }}><img loading="lazy" decoding="async" src="assets/C2-doble-superior.jpg" alt="iblioteka formato doble superior colgada sobre un escritorio de roble" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} /></div>
-            <figcaption style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 14, ...capLine }}><span style={{ fontWeight: 700, color: '#F5F5F5' }}>Doble superior · 1A + 1B</span><span style={{ color: '#B5B5B5' }}>181,2 × 90 cm</span></figcaption>
-          </figure>
-        </div>
+        <Bloque id="formatos" n={2} titulo="Formatos" bajada="Los cuatro formatos, dibujados a la misma escala. La letra invertida indica un módulo girado 180°.">
+          <div className="ins-grilla ins-grilla--4">
+            {FORMATOS.map((f) => {
+              const d = medidas(f);
+              const extra = EXTRA_FORMATO[f.id];
+              return (
+                <article key={f.id} className="ins-card">
+                  <header className="ins-card__cab"><b>{f.nombre}</b><span>{f.comp}</span></header>
+                  <PlanoFormato id={f.id} />
+                  <Datos filas={[
+                    ['Composición', f.compLarga],
+                    ['Medidas', num(d.W) + ' × ' + num(d.H) + ' cm'],
+                    ['Profundidad', PROF],
+                    ['Tapa de madera', f.tapas.length ? (f.tapas.includes('iluminada') ? 'Opcional, con o sin iluminación' : 'Opcional') : 'No lleva'],
+                    ['Uso', f.uso],
+                    ...(extra ? [extra] : []),
+                  ]} />
+                </article>
+              );
+            })}
+          </div>
+        </Bloque>
 
+        <Bloque id="materiales" n={3} titulo="Materiales" bajada="Tocá una madera o un color de elástico para ver más información.">
+          <div className="ins-grilla ins-grilla--3">
+            <article className="ins-card ins-mat">
+              <header className="ins-card__cab"><b>Melamina</b><span>Módulos</span></header>
+              <div className="ins-mat__muestra ins-mat__muestra--melamina" aria-hidden="true" />
+              <Datos filas={[['Material', 'Melamina de 12 mm, base MDF'], ['Color', 'Ceniza'], ['Cualidades', 'Alta resistencia y fácil mantenimiento']]} />
+            </article>
+
+            <article className="ins-card ins-mat">
+              <header className="ins-card__cab"><b>Tapa de madera</b><span>Opcional</span></header>
+              <ul className="ins-opciones">
+                {MADERAS.map((m, i) => (
+                  <li key={m.id}>
+                    <button type="button" onClick={() => setMadera(i)} aria-haspopup="dialog">
+                      <span className="ins-opciones__foto"><img src={m.foto} alt="" loading="lazy" decoding="async" /></span>
+                      <span className="ins-opciones__txt"><b>{m.nombre}</b><small>{INFO_MADERA[m.id].nota}</small></span>
+                      <span className="ins-mas" aria-hidden="true">+</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <Datos filas={[['Terminación', 'MDF enchapado + laca satinada'], ['Formatos', 'Doble superior y doble inferior']]} />
+            </article>
+
+            <article className="ins-card ins-mat">
+              <header className="ins-card__cab"><b>Elástico</b><span>{ELASTICOS.length} colores</span></header>
+              <ul className="ins-colores">
+                {ELASTICOS.map((x, i) => (
+                  <li key={x.id}>
+                    <button type="button" onClick={() => setElastico(i)} aria-haspopup="dialog" aria-label={'Elástico ' + x.nombre + ': ver más información'}>
+                      <span className="ins-colores__tira" style={{ background: x.color }} />
+                      <small>{x.nombre}</small>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <Datos filas={[['Colores', 'Orientativos, a validar con el material'], ['Precio', 'A confirmar']]} />
+            </article>
+          </div>
+        </Bloque>
+
+        <Bloque id="unboxing" n={4} titulo="Unboxing" bajada={`Cada módulo llega protegido en su propia caja de madera de ${CAJA.medida}, pensada para reutilizarse.`}>
+          <ul className="ins-caja" aria-label="Incluido en la caja">
+            {CAJA.incluye.map((x) => <li key={x}>{x}</li>)}
+          </ul>
+          <div className="ins-grilla ins-grilla--2">
+            {VIDEOS.unboxing.map((v) => <Video key={v.id} v={v} grupo="Unboxing" />)}
+          </div>
+        </Bloque>
+
+        <Bloque id="ensamble" n={5} titulo="Ensamble" bajada="Paso a paso para armar cada módulo.">
+          <div className="ins-grilla ins-grilla--2">
+            {VIDEOS.ensamble.map((v) => <Video key={v.id} v={v} grupo="Ensamble" />)}
+          </div>
+        </Bloque>
+
+        <Bloque id="instalacion" n={6} titulo="Instalación" bajada="Cómo colgar cada formato en la pared.">
+          <div className="ins-grilla ins-grilla--4">
+            {VIDEOS.instalacion.map((v) => <Video key={v.id} v={v} grupo="Instalación" />)}
+          </div>
+        </Bloque>
       </div>
+
+      <MaderaDialog i={madera} setI={setMadera} />
+      <ElasticoDialog i={elastico} setI={setElastico} />
     </section>
   );
 }

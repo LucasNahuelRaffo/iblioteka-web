@@ -11,8 +11,8 @@ a{color:#111111}a:hover{color:var(--rojo)}
 .card:hover .card-img{transform:scale(1.05)}
 summary{list-style:none;cursor:pointer}
 summary::-webkit-details-marker{display:none}
-details[open] .pl{transform:rotate(45deg)}
-.pl{transition:transform .3s ease}
+details[open] .faq__mas{transform:rotate(45deg)}
+.faq__mas{transition:transform .3s ease}
 .fwm{filter:blur(5px);-webkit-mask-image:linear-gradient(to bottom,#000 10%,rgba(0,0,0,.35) 75%,transparent 100%);mask-image:linear-gradient(to bottom,#000 10%,rgba(0,0,0,.35) 75%,transparent 100%)}
 .fl{color:#F5F5F5;text-decoration:none}
 .fl:hover{color:#FFFFFF}
@@ -51,7 +51,7 @@ html{scroll-behavior:smooth}
 .card:hover .card-img{transform:scale(1.08)}
 summary{transition:color .3s ease}
 summary:hover{color:var(--rojo)}
-.pl{transition:transform .55s var(--ease)}
+.faq__mas{transition:transform .55s var(--ease)}
 :root{interpolate-size:allow-keywords}
 details::details-content{block-size:0;overflow:hidden;transition:block-size .6s var(--ease),content-visibility .6s allow-discrete}
 details[open]::details-content{block-size:auto}
@@ -100,13 +100,30 @@ summary:hover{transform:translate3d(6px,0,0)}
 #configurador svg rect{transition:fill .6s var(--ease),opacity .6s var(--ease),x .7s var(--ease),y .7s var(--ease),width .7s var(--ease)}
 .orb{position:relative}
 .orb::after{content:"";position:absolute;inset:-18px;border-radius:50%;border:1.5px dashed #CDCDCD;pointer-events:none}
-[aria-label="Escribir por WhatsApp"]::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--rojo);z-index:-1;pointer-events:none}
 @media (prefers-reduced-motion: no-preference){
 .bnd{animation:breathe 14s ease-in-out infinite alternate;transform-origin:center}
 .orb{animation:float 6s ease-in-out infinite}
 .orb::after{animation:spin 40s linear infinite}
-[aria-label="Escribir por WhatsApp"]{animation:pop .9s var(--ease) 1.2s both}
-[aria-label="Escribir por WhatsApp"]::before{animation:ring 2.6s var(--ease) 2s infinite}
+/* WhatsApp flotante (WhatsAppFloat.jsx). La entrada usa fill "backwards": al terminar no fija opacidad ni transform,
+   así las transiciones de ocultar y de hover funcionan. Al ocultarse: baja, se achica y se funde; visibility recién al final. */
+.wa-flot{position:fixed;right:24px;bottom:24px;z-index:30;display:flex;align-items:center;height:60px;border-radius:999px;background:var(--negro);color:#fff;text-decoration:none;
+  box-shadow:0 0 0 1.5px rgba(255,255,255,.4),0 10px 30px rgba(0,0,0,.25);transform-origin:85% 50%;
+  transition:opacity .45s var(--ease),transform .6s var(--ease),visibility 0s linear 0s,box-shadow .5s var(--ease),background-color .3s;
+  animation:wa-entra .9s var(--ease) 1.2s backwards}
+.wa-flot.is-oculto{opacity:0;transform:translate3d(0,26px,0) scale(.55);visibility:hidden;pointer-events:none;
+  transition:opacity .35s ease,transform .5s var(--ease),visibility 0s linear .5s}
+.wa-flot__ico{display:grid;place-items:center;width:60px;height:60px;flex:none;transition:transform .5s var(--ease)}
+.wa-flot__txt{max-width:0;overflow:hidden;opacity:0;white-space:nowrap;font-size:15px;font-weight:700;letter-spacing:-.01em;
+  transition:max-width .55s var(--ease),opacity .3s ease,padding .55s var(--ease)}
+@keyframes wa-entra{from{opacity:0;transform:translate3d(0,18px,0) scale(.7) rotate(-10deg)}}
+@media (hover:hover){
+  .wa-flot:hover{transform:translate3d(0,-3px,0);background:#1c1c1c;box-shadow:0 0 0 1.5px rgba(255,255,255,.55),0 18px 36px -10px rgba(0,0,0,.45)}
+  .wa-flot:hover .wa-flot__txt{max-width:8em;opacity:1;padding-left:24px}
+  .wa-flot:hover .wa-flot__ico{transform:rotate(-12deg) scale(1.06)}
+}
+.wa-flot:focus-visible{outline:2px solid var(--rojo);outline-offset:3px}
+.wa-flot:active{transform:scale(.96)}
+@media (prefers-reduced-motion:reduce){.wa-flot{animation:none}.wa-flot.is-oculto{transform:none}}
 .rv-ready .rv{opacity:0;transform:translate3d(0,44px,0);transition:opacity 1s var(--ease),transform 1.15s var(--ease)}
 .rv-ready .rv.in{opacity:1;transform:none}
 .rv-ready .rv:nth-child(2){transition-delay:.08s}.rv-ready .rv:nth-child(3){transition-delay:.16s}.rv-ready .rv:nth-child(4){transition-delay:.24s}.rv-ready .rv:nth-child(5){transition-delay:.32s}.rv-ready .rv:nth-child(6){transition-delay:.4s}

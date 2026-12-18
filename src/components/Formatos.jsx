@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { FORMATOS, TAPAS, medidas, moneda, num } from '../data/catalogo.js';
+import { FORMATOS, TAPAS, MADERAS, medidas, moneda, num } from '../data/catalogo.js';
 import { prefersReducedMotion } from '../hooks/motion.js';
 
 /* 01 / Los formatos: la segunda sección de la página. Un ambiente 3D (three.js, src/lib/escena3d.js) con los
@@ -28,13 +28,15 @@ export default function Formatos() {
   const [sobre, setSobre] = useState(null);
   const [listo, setListo] = useState(false);
   const [luz, setLuz] = useState(false);          // ambiente de noche con la tapa iluminada y las lámparas prendidas
+  const [tapa, setTapa] = useState(null);         // madera de la tapa del doble superior (id de MADERAS) o null = sin tapa
   const tour = paso >= 0 && paso < FORMATOS.length ? FORMATOS[paso].id : null;
   const sel = elegido === undefined ? tour : elegido;
   const activo = sobre || sel;
   const f = FORMATOS.find((x) => x.id === activo);
 
   const seccion = useRef(null), caja = useRef(null), lienzo = useRef(null), escena = useRef(null), puntos = useRef({});
-  const introT = useRef(prefersReducedMotion() ? 1 : 0), tHover = useRef(0);
+  /* Correcciones 1.2: los cuatro formatos se ven desde que se entra a la sección (sin la entrada con el ambiente vacío). */
+  const introT = useRef(1), tHover = useRef(0);
 
   /* Hover con un margen al soltar: pasar de un mueble a su número (o entre huecos) no lo hace parpadear. */
   const hover = useCallback((id) => {
@@ -74,8 +76,6 @@ export default function Formatos() {
     const sec = seccion.current;
     if (!sec) return;
     const avanzar = (p) => {
-      introT.current = Math.min(1, p / INTRO);
-      escena.current && escena.current.intro(introT.current);
       sec.style.setProperty('--avance', Math.min(1, Math.max(0, (p - INTRO) / (FINAL - INTRO))).toFixed(4));
       const n = p < INTRO ? -1 : p >= FINAL ? FORMATOS.length : Math.floor((p - INTRO) / TRAMO);
       setPaso((prev) => (prev === n ? prev : n));
@@ -110,6 +110,13 @@ export default function Formatos() {
   useEffect(() => { setElegido(undefined); }, [paso]);
   useEffect(() => { escena.current && escena.current.estado(activo, sel); }, [activo, sel, listo]);
   useEffect(() => { escena.current && escena.current.luz(luz); }, [luz, listo]);
+  useEffect(() => { escena.current && escena.current.tapa(tapa); }, [tapa, listo]);
+  /* La iluminación va en la tapa: prender la luz sin tapa pone kiri; quitar la tapa apaga la luz. */
+  const alternarLuz = () => { if (!luz && !tapa) setTapa(MADERAS[0].id); setLuz(!luz); };
+  const elegirTapa = (id) => { setTapa(id); if (!id) setLuz(false); };
+  /* La luz es solo del doble superior (Correcciones 1.2): al pasar a otro formato se apaga. */
+  const conLuz = activo === 'doble_superior';
+  useEffect(() => { if (!conLuz) setLuz(false); }, [conLuz]);
 
   /* En celular la lista es una fila con scroll: se corre sola para mostrar el formato activo. */
   useEffect(() => {
@@ -120,16 +127,13 @@ export default function Formatos() {
 
   const m = f && medidas(f);
   const sin3D = !esCompu();   // celular / tablet: imagen fija, se elige desde la lista
-  const bajada = sin3D ? 'Tocá un formato para ver sus medidas y precio.'
-    : paso < 0 ? 'Bajá para entrar al ambiente.' : paso >= FORMATOS.length ? 'Tocá cualquiera para volver a verlo.' : 'Seguí bajando para recorrerlos, o tocá el que quieras.';
 
   return (
     <section id="formatos" className="f3" ref={seccion} aria-labelledby="h-formatos" onKeyDown={(e) => { if (e.key === 'Escape') setElegido(null); }}>
       <div className="f3__panel">
         <div className="f3__cab">
-          <p className="f3__etq lbl">01 / Los formatos</p>
+          <p className="f3__etq">03 / Los formatos</p>
           <h2 id="h-formatos"><span>Cuatro formatos.</span> Una sola idea.</h2>
-          <p className="f3__bajada">{bajada}</p>
         </div>
 
         <ol className="f3__lista" aria-label="Formatos">
@@ -141,7 +145,7 @@ export default function Formatos() {
                   onMouseEnter={() => hover(x.id)} onMouseLeave={() => hover(null)} onClick={() => elegir(x.id)}>
                   <i>{String(n + 1).padStart(2, '0')}</i>
                   <b>{x.nombre}</b>
-                  <span>{num(mx.W)} × {num(mx.H)}</span>
+                  <span>{num(mx.W)} × {num(mx.H)} cm</span>
                 </button>
               </li>
             );
@@ -156,7 +160,7 @@ export default function Formatos() {
               <dl>
                 <div><dt>Medidas</dt><dd>{num(m.W)} × {num(m.H)} cm</dd></div>
                 <div><dt>Desde</dt><dd>{moneda(f.precio)}</dd></div>
-                <div className="fmt__tapa"><dt>Tapa de madera</dt><dd>{f.tapas.length ? 'Opcional, ' + f.tapas.map((t) => TAPAS[t].nombre.replace('Tapa ', '')).join(' o ') : 'No lleva'}</dd></div>
+                <div className="fmt__tapa"><dt>Tapa de madera</dt><dd>{f.tapas.length ? 'Opcional' + (f.tapas.includes('iluminada') ? ', con o sin ' + TAPAS.iluminada.nombre.toLowerCase() : '') : 'No lleva'}</dd></div>
               </dl>
               <a className="fmt__ir" href={'#configurador/f=' + f.id}>Configurar este formato <span aria-hidden="true">→</span></a>
             </div>
@@ -170,11 +174,22 @@ export default function Formatos() {
         <img className="fmt__poster" src="assets/formatos-render.jpg" width="1600" height="900" loading="lazy" decoding="async"
           alt="Ambiente con los cuatro formatos de la iblioteka: doble superior sobre un escritorio, cuádruple, doble vertical y doble inferior con tapa de madera." />
         <div className="fmt__3d" ref={lienzo} />
-        {listo && (
-          <button type="button" className={'fmt__luz' + (luz ? ' on' : '')} aria-pressed={luz} onClick={() => setLuz((x) => !x)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3Z" /></svg>
-            <span>{luz ? 'Apagar la luz' : 'Encender la luz'}</span>
-          </button>
+        {listo && conLuz && (
+          <div className="fmt__ctrl">
+            <button type="button" className={'fmt__luz' + (luz ? ' on' : '')} aria-pressed={luz} onClick={alternarLuz}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3Z" /></svg>
+              <span>{luz ? 'Apagar la luz' : 'Encender la luz'}</span>
+            </button>
+            <div className="fmt__maderas" role="group" aria-label="Tapa de madera">
+              {[{ id: null, nombre: 'Sin tapa' }, ...MADERAS].map((m, i) => (
+                <button key={m.id || 'no'} type="button" className={'fmt__mad' + (m.id ? '' : ' fmt__mad--no') + (tapa === m.id ? ' on' : '')}
+                  style={{ '--c': m.muestra, '--k': i }} aria-pressed={tapa === m.id} aria-label={m.id ? 'Tapa de ' + m.nombre : 'Sin tapa'}
+                  onClick={() => elegirTapa(m.id)}>
+                  <span className="fmt__mad-nombre" aria-hidden="true">{m.nombre}</span>
+                </button>
+              ))}
+            </div>
+          </div>
         )}
         {listo && FORMATOS.map((x, n) => (
           <button key={x.id} type="button" ref={(b) => { if (b) puntos.current[x.id] = b; }} className={'fmt__punto' + (activo === x.id ? ' on' : '')}
